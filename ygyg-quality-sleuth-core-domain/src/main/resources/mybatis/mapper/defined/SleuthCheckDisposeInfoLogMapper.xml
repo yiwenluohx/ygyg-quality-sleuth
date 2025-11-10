@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.SleuthCheckDisposeInfoLogMapper">
+
+
+    <select id="queryUpdateCount"
+            resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.CheckDisposeInfoExtBo">
+        SELECT
+            count( dispose_info_log_id ) as updateLogCount,
+            dispose_info_id as disposeInfoId
+        FROM
+            sleuth_check_dispose_info_log WHERE dispose_info_id in
+        <foreach collection="infoIds" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+            AND delete_flag = 0
+        GROUP BY
+            dispose_info_id
+    </select>
+</mapper>

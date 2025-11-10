@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.BrainHalfCheckItemTaskMapper">
+
+    <select id="rawBatchSearch" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.RawBatchBo" parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.RawBatchCmd">
+    select raw_material_batch_no as rawMaterialBatchNo,category_unique_code as categoryUniqueCode,
+           max(iot_check_time)as lastCheckTime,enterprise_id as enterpriseId,enterprise_name as enterpriseName
+    from brain_half_check_item_task
+    where delete_flag=0 and value_type=1
+        <if test="enterpriseId!=null and enterpriseId>0L">
+            and enterprise_id = #{enterpriseId}
+        </if>
+        <if test="beginCheckTime != null and beginCheckTime != ''">
+            AND iot_check_time &gt;= #{beginCheckTime}
+        </if>
+        <if test="endCheckTime != null and endCheckTime != ''">
+            AND iot_check_time &lt;= #{endCheckTime}
+        </if>
+        <if test="categoryUniqueCode != null  and categoryUniqueCode != ''">
+            AND category_unique_code = #{categoryUniqueCode}
+        </if>
+        <if test="rawMaterialBatchNo != null  and rawMaterialBatchNo != ''">
+            AND raw_material_batch_no like concat('%$',#{rawMaterialBatchNo},'%') ESCAPE '$'
+        </if>
+        <if test="type != null  and type >0">
+            AND result_code in (2,3)
+        </if>
+    GROUP BY enterprise_id, raw_material_batch_no ,category_unique_code  ORDER BY lastCheckTime desc
+    </select>
+
+    <select id="selectRawMaterialCount" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.RawBatchBo">
+        select raw_material_batch_no as rawMaterialBatchNo,count(*) as qualifiedCount,enterprise_id as enterpriseId,category_unique_code as categoryUniqueCode
+        from brain_half_check_item_task
+        where delete_flag=0 and value_type=1 and latest_recheck_flag=1 and result_code=#{resultCode} and raw_material_batch_no in
+        <foreach collection="rawMaterialBatchNoList" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and category_unique_code in
+        <foreach collection="categoryUniqueCodes" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        GROUP BY enterprise_id,category_unique_code,raw_material_batch_no
+    </select>
+
+    <select id="rawProjectItemSearch" parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.RawBatchCmd" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.RawProjectItemBo">
+        select raw_material_batch_no as rawMaterialBatchNo,project_id as projectId,
+               project_node_setting_id as projectNodeSettingId,item_name as itemName,parent_note_names as parentNoteNames,
+               max(iot_check_time) as iotCheckTime ,category_unique_code as categoryUniqueCode
+        from brain_half_check_item_task
+        where delete_flag=0 and value_type=1
+        <if test="enterpriseId!=null and enterpriseId>0L">
+            and enterprise_id = #{enterpriseId}
+        </if>
+        <if test="beginCheckTime != null and beginCheckTime != ''">
+            AND iot_check_time &gt;= #{beginCheckTime}
+        </if>
+        <if test="endCheckTime != null and endCheckTime != ''">
+            AND iot_check_time &lt;= #{endCheckTime}
+        </if>
+        <if test="categoryUniqueCode != null  and categoryUniqueCode != ''">
+            AND category_unique_code = #{categoryUniqueCode}
+        </if>
+        <if test="rawMaterialBatchNo != null  and rawMaterialBatchNo != ''">
+            AND raw_material_batch_no = #{rawMaterialBatchNo}
+        </if>
+        <if test="type != null  and type >0">
+            AND result_code in (2,3)
+        </if>
+        GROUP BY item_name ORDER BY iotCheckTime desc
+    </select>
+
+    <select id="selectEarlyWarning" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.RawProjectItemBo">
+        select item_name as itemName ,count(*) as notHandledWarningCount,raw_material_batch_no
+        from  brain_half_check_item_task
+        where delete_flag=0 and value_type=1 and latest_recheck_flag=1 and result_code in (2,3) and raw_material_batch_no =#{rawMaterialBatchNo}
+              and category_unique_code=#{categoryUniqueCode} and item_name in
+        <foreach collection="itemNameList" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        <if test="enterpriseId!=null and enterpriseId>0L">
+            and enterprise_id = #{enterpriseId}
+        </if>
+        GROUP BY item_name,raw_material_batch_no
+    </select>
+    <select id="rawBatchTaskSearch" resultMap="BaseResultMap" parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.RawBatchCmd">
+        select
+        <include refid="Base_Column"/>
+        from
+        <include refid="Table_Name"/>
+        where delete_flag=0 and value_type=1 and latest_recheck_flag=1 and item_name=#{itemName}
+        <if test="enterpriseId!=null and enterpriseId>0L">
+            and enterprise_id = #{enterpriseId}
+        </if>
+        <if test="beginCheckTime != null and beginCheckTime != ''">
+            AND iot_check_time &gt;= #{beginCheckTime}
+        </if>
+        <if test="endCheckTime != null and endCheckTime != ''">
+            AND iot_check_time &lt;= #{endCheckTime}
+        </if>
+        <if test="categoryUniqueCode != null  and categoryUniqueCode != ''">
+            AND category_unique_code = #{categoryUniqueCode}
+        </if>
+        <if test="rawMaterialBatchNo != null  and rawMaterialBatchNo != ''">
+            AND raw_material_batch_no = #{rawMaterialBatchNo}
+        </if>
+        <if test="type != null  and type >0">
+            AND result_code in (2,3)
+        </if>
+        order by iot_check_time desc
+    </select>
+
+    <select id="rawSnSearch" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.RawBatchBo" parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.RawBatchCmd">
+        select sn_code as snCode,category_unique_code as categoryUniqueCode,
+        max(iot_check_time)as lastCheckTime,enterprise_id as enterpriseId,enterprise_name as enterpriseName
+        from brain_half_check_item_task
+        where delete_flag=0 and value_type=0 and latest_recheck_flag=1
+        <if test="enterpriseId!=null and enterpriseId>0L">
+            and enterprise_id = #{enterpriseId}
+        </if>
+        <if test="beginCheckTime != null and beginCheckTime != ''">
+            AND iot_check_time &gt;= #{beginCheckTime}
+        </if>
+        <if test="endCheckTime != null and endCheckTime != ''">
+            AND iot_check_time &lt;= #{endCheckTime}
+        </if>
+        <if test="categoryUniqueCode != null  and categoryUniqueCode != ''">
+            AND category_unique_code = #{categoryUniqueCode}
+        </if>
+        <if test="snCode != null  and snCode != ''">
+            AND sn_code like concat('%$',#{snCode},'%') ESCAPE '$'
+        </if>
+        <if test="type != null  and type > 0">
+            AND result_code in (2,3)
+        </if>
+        GROUP BY enterprise_id,sn_code ORDER BY lastCheckTime desc
+    </select>
+
+    <select id="selectRawMaterialSnCount" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.RawBatchBo">
+        select sn_code as snCode,count(*) as qualifiedCount,enterprise_id as enterpriseId
+        from brain_half_check_item_task
+        where delete_flag=0 and value_type=0 and latest_recheck_flag=1 and result_code=#{resultCode} and sn_code in
+        <foreach collection="snCodeList" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        GROUP BY enterprise_id,sn_code
+    </select>
+
+    <select id="rawSnProjectIteSearch" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.RawSnProjectItemResultBo" parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.RawBatchCmd">
+        select half_item_task_id as halfItemTaskId,project_id as projectId,
+        project_node_setting_id as projectNodeSettingId,item_name as itemName,parent_note_names as parentNoteNames,
+        iot_check_time as iotCheckTime,create_time as createTime,result_code as resultCode
+        from brain_half_check_item_task
+        where delete_flag=0 and value_type=0  and latest_recheck_flag=1 and sn_code=#{snCode}
+        <if test="enterpriseId!=null and enterpriseId>0L">
+            and enterprise_id = #{enterpriseId}
+        </if>
+        <if test="beginCheckTime != null and beginCheckTime != ''">
+            AND iot_check_time &gt;= #{beginCheckTime}
+        </if>
+        <if test="endCheckTime != null and endCheckTime != ''">
+            AND iot_check_time &lt;= #{endCheckTime}
+        </if>
+        <if test="categoryUniqueCode != null  and categoryUniqueCode != ''">
+            AND category_unique_code = #{categoryUniqueCode}
+        </if>
+        <if test="rawMaterialBatchNo != null  and rawMaterialBatchNo != ''">
+            AND raw_material_batch_no = #{rawMaterialBatchNo}
+        </if>
+        <if test="type != null  and type > 0">
+            AND result_code in (2,3)
+        </if>
+        order by iot_check_time desc
+    </select>
+
+    <update id="updateRecheckCodeUpdateLatest">
+        update
+        <include refid="Table_Name"/>
+        set latest_recheck_flag = 0 where delete_flag = 0 and recheck_code in
+        <foreach collection="recheckCodes" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </update>
+
+    <update id="deleteLogicBatchTask">
+        update
+        <include refid="Table_Name"/>
+        set delete_flag = 1 where half_item_task_id in
+        <foreach collection="taskIds" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </update>
+    <select id="rawSnDetailSearch" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.RawBatchDetailBo" parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.RawBatchDetailCmd">
+        select half_item_task_id as halfItemTaskId,project_id as projectId,recheck_count as recheckCount,
+        project_node_setting_id as projectNodeSettingId,item_name as itemName,parent_note_names as parentNoteNames,
+        max(iot_check_time) as iotCheckTime,create_time as createTime,recheck_code as recheckCode,
+        result_code as resultCode
+        from brain_half_check_item_task
+        where delete_flag=0 and value_type=#{valueType}  and latest_recheck_flag=1
+
+        <if test="enterpriseId!=null and enterpriseId>0L">
+            and enterprise_id = #{enterpriseId}
+        </if>
+        <if test="rawMaterialBatchNo!=null and rawMaterialBatchNo !=''">
+            and raw_material_batch_no=#{rawMaterialBatchNo}
+        </if>
+        <if test="snCode!=null and snCode !=''">
+            and sn_code = #{snCode}
+        </if>
+        <if test="categoryUniqueCode != null  and categoryUniqueCode != ''">
+            AND category_unique_code = #{categoryUniqueCode}
+        </if>
+        group by project_id,project_node_setting_id
+        order by iotCheckTime desc
+    </select>
+    <select id="rawBatchDetailSearch" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.RawBatchDetailBo" parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.RawBatchDetailCmd">
+        select half_item_task_id as halfItemTaskId,project_id as projectId,count(*) as recheckCount,
+               project_node_setting_id as projectNodeSettingId,item_name as itemName,parent_note_names as parentNoteNames,
+               max(iot_check_time) as iotCheckTime,create_time as createTime,recheck_code as recheckCode,
+               result_code as resultCode
+        from brain_half_check_item_task
+        where delete_flag=0 and value_type=#{valueType}  and latest_recheck_flag=1
+
+        <if test="enterpriseId!=null and enterpriseId>0L">
+            and enterprise_id = #{enterpriseId}
+        </if>
+        <if test="rawMaterialBatchNo!=null and rawMaterialBatchNo !=''">
+            and raw_material_batch_no=#{rawMaterialBatchNo}
+        </if>
+        <if test="snCode!=null and snCode !=''">
+            and sn_code = #{snCode}
+        </if>
+        <if test="categoryUniqueCode != null  and categoryUniqueCode != ''">
+            AND category_unique_code = #{categoryUniqueCode}
+        </if>
+        group by item_name
+        order by iotCheckTime desc
+    </select>
+
+    <select id="selectAllResultCode" resultMap="BaseResultMap" parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.RawBatchDetailCmd">
+        select
+        <include refid="Base_Column"/>
+        from
+        <include refid="Table_Name"/>
+        where delete_flag=0 and value_type=1 and latest_recheck_flag=1 and project_node_setting_id in
+        <foreach collection="setting" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        <if test="enterpriseId!=null and enterpriseId>0L">
+            and enterprise_id = #{enterpriseId}
+        </if>
+        <if test="categoryUniqueCode != null  and categoryUniqueCode != ''">
+            AND category_unique_code = #{categoryUniqueCode}
+        </if>
+        <if test="rawMaterialBatchNo != null  and rawMaterialBatchNo != ''">
+            AND raw_material_batch_no = #{rawMaterialBatchNo}
+        </if>
+
+    </select>
+
+</mapper>

@@ -1,0 +1,431 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.BrainCheckMessageMapper">
+
+  <!-- 通用查询映射结果 -->
+  <resultMap id="BaseResultMap" type="cn.ygyg.quality.sleuth.core.domain.entity.BrainCheckMessage">
+        <id column="brain_check_message_id" property="brainCheckMessageId"/>
+        <result column="category_unique_code" property="categoryUniqueCode"/>
+        <result column="enterprise_id" property="enterpriseId"/>
+        <result column="uuid" property="uuid"/>
+        <result column="company_name" property="companyName"/>
+        <result column="check_key_value" property="checkKeyValue"/>
+        <result column="check_key_type" property="checkKeyType"/>
+        <result column="success_flag" property="successFlag"/>
+        <result column="job_count" property="jobCount"/>
+        <result column="error_msg" property="errorMsg"/>
+        <result column="delete_flag" property="deleteFlag"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="create_by_user_id" property="createByUserId"/>
+        <result column="create_by_enterprise_id" property="createByEnterpriseId"/>
+        <result column="update_by_user_id" property="updateByUserId"/>
+        <result column="update_by_enterprise_id" property="updateByEnterpriseId"/>
+  </resultMap>
+
+  <sql id="Table_Name">
+    brain_check_message
+  </sql>
+
+  <sql id="Base_Column">
+        brain_check_message_id,
+        category_unique_code,
+        enterprise_id,
+        uuid,
+        company_name,
+        check_key_value,
+        check_key_type,
+        success_flag,
+        job_count,
+        error_msg,
+        delete_flag,
+        create_time,
+        update_time,
+        create_by_user_id,
+        create_by_enterprise_id,
+        update_by_user_id,
+        update_by_enterprise_id
+  </sql>
+
+  <sql id="Base_Where">
+    <trim suffixOverrides="AND">
+        <if test="brainCheckMessageId != null">
+           brain_check_message_id=#{brainCheckMessageId}
+           AND
+        </if>
+        <if test="categoryUniqueCode != null">
+           category_unique_code=#{categoryUniqueCode}
+           AND
+        </if>
+        <if test="enterpriseId != null">
+           enterprise_id=#{enterpriseId}
+           AND
+        </if>
+        <if test="uuid != null">
+           uuid=#{uuid}
+           AND
+        </if>
+        <if test="companyName != null">
+           company_name=#{companyName}
+           AND
+        </if>
+        <if test="checkKeyValue != null">
+           check_key_value=#{checkKeyValue}
+           AND
+        </if>
+        <if test="checkKeyType != null">
+           check_key_type=#{checkKeyType}
+           AND
+        </if>
+        <if test="successFlag != null">
+           success_flag=#{successFlag}
+           AND
+        </if>
+        <if test="jobCount != null">
+           job_count=#{jobCount}
+           AND
+        </if>
+        <if test="errorMsg != null">
+           error_msg=#{errorMsg}
+           AND
+        </if>
+        <if test="deleteFlag != null">
+           delete_flag=#{deleteFlag}
+           AND
+        </if>
+        <if test="createTime != null">
+           create_time <![CDATA[ >= ]]> #{createTime}
+           AND
+        </if>
+        <if test="updateTime != null">
+           update_time <![CDATA[ <= ]]> #{updateTime}
+           AND
+        </if>
+        <if test="createByUserId != null">
+           create_by_user_id=#{createByUserId}
+           AND
+        </if>
+        <if test="createByEnterpriseId != null">
+           create_by_enterprise_id=#{createByEnterpriseId}
+           AND
+        </if>
+        <if test="updateByUserId != null">
+           update_by_user_id=#{updateByUserId}
+           AND
+        </if>
+        <if test="updateByEnterpriseId != null">
+           update_by_enterprise_id=#{updateByEnterpriseId}
+        </if>
+    </trim>
+  </sql>
+
+  <sql id="Base_Select">
+    select
+    <include refid="Base_Column"/>
+    from
+    <include refid="Table_Name"/>
+    <where>
+      <include refid="Base_Where"/>
+    </where>
+  </sql>
+
+  <!-- 单条插入 -->
+  <insert id="insert" parameterType="cn.ygyg.quality.sleuth.core.domain.entity.BrainCheckMessage" useGeneratedKeys="true" keyProperty="brainCheckMessageId">
+    insert into
+    <include refid="Table_Name"/>
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+        <if test="brainCheckMessageId != null">
+          brain_check_message_id,
+        </if>
+        <if test="categoryUniqueCode != null">
+          category_unique_code,
+        </if>
+        <if test="enterpriseId != null">
+          enterprise_id,
+        </if>
+        <if test="uuid != null">
+          uuid,
+        </if>
+        <if test="companyName != null">
+          company_name,
+        </if>
+        <if test="checkKeyValue != null">
+          check_key_value,
+        </if>
+        <if test="checkKeyType != null">
+          check_key_type,
+        </if>
+        <if test="successFlag != null">
+          success_flag,
+        </if>
+        <if test="jobCount != null">
+          job_count,
+        </if>
+        <if test="errorMsg != null">
+          error_msg,
+        </if>
+        <if test="deleteFlag != null">
+          delete_flag,
+        </if>
+        <if test="createByUserId != null">
+          create_by_user_id,
+        </if>
+        <if test="createByEnterpriseId != null">
+          create_by_enterprise_id,
+        </if>
+        <if test="updateByUserId != null">
+          update_by_user_id,
+        </if>
+        <if test="updateByEnterpriseId != null">
+          update_by_enterprise_id,
+        </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+        <if test="brainCheckMessageId != null">
+          #{brainCheckMessageId},
+        </if>
+        <if test="categoryUniqueCode != null">
+          #{categoryUniqueCode},
+        </if>
+        <if test="enterpriseId != null">
+          #{enterpriseId},
+        </if>
+        <if test="uuid != null">
+          #{uuid},
+        </if>
+        <if test="companyName != null">
+          #{companyName},
+        </if>
+        <if test="checkKeyValue != null">
+          #{checkKeyValue},
+        </if>
+        <if test="checkKeyType != null">
+          #{checkKeyType},
+        </if>
+        <if test="successFlag != null">
+          #{successFlag},
+        </if>
+        <if test="jobCount != null">
+          #{jobCount},
+        </if>
+        <if test="errorMsg != null">
+          #{errorMsg},
+        </if>
+        <if test="deleteFlag != null">
+          #{deleteFlag},
+        </if>
+        <if test="createByUserId != null">
+          #{createByUserId},
+        </if>
+        <if test="createByEnterpriseId != null">
+          #{createByEnterpriseId},
+        </if>
+        <if test="updateByUserId != null">
+          #{updateByUserId},
+        </if>
+        <if test="updateByEnterpriseId != null">
+          #{updateByEnterpriseId},
+        </if>
+    </trim>
+  </insert>
+
+  <!-- 批量插入 -->
+  <insert id="insertList" parameterType="java.util.List">
+    insert into
+    <include refid="Table_Name"/>
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+        brain_check_message_id,
+        category_unique_code,
+        enterprise_id,
+        uuid,
+        company_name,
+        check_key_value,
+        check_key_type,
+        success_flag,
+        job_count,
+        error_msg,
+        delete_flag,
+        create_by_user_id,
+        create_by_enterprise_id,
+        update_by_user_id,
+        update_by_enterprise_id,
+    </trim>
+    values
+    <foreach collection="list" item="item" separator=",">
+      <trim prefix="(" suffix=")" suffixOverrides=",">
+        #{item.brainCheckMessageId},
+        #{item.categoryUniqueCode},
+        #{item.enterpriseId},
+        #{item.uuid},
+        #{item.companyName},
+        #{item.checkKeyValue},
+        #{item.checkKeyType},
+        #{item.successFlag},
+        #{item.jobCount},
+        #{item.errorMsg},
+        #{item.deleteFlag},
+        #{item.createByUserId},
+        #{item.createByEnterpriseId},
+        #{item.updateByUserId},
+        #{item.updateByEnterpriseId},
+      </trim>
+    </foreach>
+  </insert>
+
+  <!-- 根据主键更新 -->
+  <update id="update" parameterType="cn.ygyg.quality.sleuth.core.domain.entity.BrainCheckMessage">
+    update
+    <include refid="Table_Name"/>
+    <set>
+          <if test="categoryUniqueCode != null">
+            category_unique_code=#{categoryUniqueCode},
+          </if>
+          <if test="enterpriseId != null">
+            enterprise_id=#{enterpriseId},
+          </if>
+          <if test="uuid != null">
+            uuid=#{uuid},
+          </if>
+          <if test="companyName != null">
+            company_name=#{companyName},
+          </if>
+          <if test="checkKeyValue != null">
+            check_key_value=#{checkKeyValue},
+          </if>
+          <if test="checkKeyType != null">
+            check_key_type=#{checkKeyType},
+          </if>
+          <if test="successFlag != null">
+            success_flag=#{successFlag},
+          </if>
+          <if test="jobCount != null">
+            job_count=#{jobCount},
+          </if>
+          <if test="errorMsg != null">
+            error_msg=#{errorMsg},
+          </if>
+          <if test="deleteFlag != null">
+            delete_flag=#{deleteFlag},
+          </if>
+          <if test="createByUserId != null">
+            create_by_user_id=#{createByUserId},
+          </if>
+          <if test="createByEnterpriseId != null">
+            create_by_enterprise_id=#{createByEnterpriseId},
+          </if>
+          <if test="updateByUserId != null">
+            update_by_user_id=#{updateByUserId},
+          </if>
+          <if test="updateByEnterpriseId != null">
+            update_by_enterprise_id=#{updateByEnterpriseId},
+          </if>
+    </set>
+    where
+        brain_check_message_id=#{brainCheckMessageId}
+  </update>
+
+  <!-- 根据主键批量更新 -->
+  <update id="updateList" parameterType="java.util.List">
+    <foreach collection="list" item="item" separator=";">
+      update
+      <include refid="Table_Name"/>
+      <set>
+            <if test="item.categoryUniqueCode != null">
+              category_unique_code=#{item.categoryUniqueCode},
+            </if>
+            <if test="item.enterpriseId != null">
+              enterprise_id=#{item.enterpriseId},
+            </if>
+            <if test="item.uuid != null">
+              uuid=#{item.uuid},
+            </if>
+            <if test="item.companyName != null">
+              company_name=#{item.companyName},
+            </if>
+            <if test="item.checkKeyValue != null">
+              check_key_value=#{item.checkKeyValue},
+            </if>
+            <if test="item.checkKeyType != null">
+              check_key_type=#{item.checkKeyType},
+            </if>
+            <if test="item.successFlag != null">
+              success_flag=#{item.successFlag},
+            </if>
+            <if test="item.jobCount != null">
+              job_count=#{item.jobCount},
+            </if>
+            <if test="item.errorMsg != null">
+              error_msg=#{item.errorMsg},
+            </if>
+            <if test="item.deleteFlag != null">
+              delete_flag=#{item.deleteFlag},
+            </if>
+            <if test="item.createByUserId != null">
+              create_by_user_id=#{item.createByUserId},
+            </if>
+            <if test="item.createByEnterpriseId != null">
+              create_by_enterprise_id=#{item.createByEnterpriseId},
+            </if>
+            <if test="item.updateByUserId != null">
+              update_by_user_id=#{item.updateByUserId},
+            </if>
+            <if test="item.updateByEnterpriseId != null">
+              update_by_enterprise_id=#{item.updateByEnterpriseId},
+            </if>
+      </set>
+      where
+          brain_check_message_id=#{item.brainCheckMessageId}
+    </foreach>
+  </update>
+
+  <!--
+  <delete id="delete" parameterType="cn.ygyg.quality.sleuth.core.domain.entity.BrainCheckMessage">
+      delete from
+      <include refid="Table_Name"/>
+      <where>
+          brain_check_message_id=#{brainCheckMessageId}
+      </where>
+  </delete>
+
+  <delete id="deleteList" parameterType="java.util.List">
+      delete from
+      <include refid="Table_Name"/>
+      where brain_check_message_id in
+      <foreach collection="list" item="item" index="index" open="(" separator="," close=")">
+          #{item.brainCheckMessageId}
+      </foreach>
+  </delete>
+  -->
+
+  <!-- 查询单表符合条件总条数 -->
+  <select id="count" parameterType="cn.ygyg.quality.sleuth.core.domain.entity.BrainCheckMessage" resultType="int">
+      select count(1) from
+      <include refid="Table_Name"/>
+      <where>
+          <include refid="Base_Where"/>
+      </where>
+  </select>
+
+  <!-- 查询符合条件的一条记录 -->
+  <select id="selectOne" parameterType="cn.ygyg.quality.sleuth.core.domain.entity.BrainCheckMessage" resultMap="BaseResultMap">
+      <include refid="Base_Select"/>
+      limit 1
+  </select>
+
+  <!-- 查询符合条件的记录 -->
+  <select id="selectList" parameterType="cn.ygyg.quality.sleuth.core.domain.entity.BrainCheckMessage" resultMap="BaseResultMap">
+      <include refid="Base_Select"/>
+  </select>
+
+  <select id="selectListByIds" parameterType="java.util.List" resultMap="BaseResultMap">
+      select
+      <include refid="Base_Column"/>
+      from
+      <include refid="Table_Name"/>
+      where brain_check_message_id in
+      <foreach collection="list" item="item" index="index" open="(" separator="," close=")">
+          #{item}
+      </foreach>
+  </select>
+
+</mapper>

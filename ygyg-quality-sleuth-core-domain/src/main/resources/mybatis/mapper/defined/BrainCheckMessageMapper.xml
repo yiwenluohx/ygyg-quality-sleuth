@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.BrainCheckMessageMapper">
+
+    <select id="offsetsList" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column"/>
+        from
+        <include refid="Table_Name"/>
+        where
+        delete_flag = ${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code}
+        and success_flag in
+        <foreach collection="flags" item="f" open="(" separator="," close=")">
+            #{f.code}
+        </foreach>
+        and job_count <![CDATA[<]]> #{limitJobCount}
+        limit #{limitSize}
+    </select>
+
+
+    <select id="dy" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column"/>
+        from
+        <include refid="Table_Name"/>
+        where   delete_flag = 0
+        <if test="messageId != null">
+            and brain_check_message_id >= #{messageId}
+        </if>
+        <if test="successFlag !=null">
+            and success_flag = #{successFlag}
+        </if>
+        <if test="updateTime !=null">
+            and update_time <![CDATA[ <= ]]> #{updateTime}
+        </if>
+        <if test="eid !=null">
+            and enterprise_id = #{eid}
+        </if>
+        limit #{limit}
+    </select>
+
+
+    <select id="pageSearch" resultMap="BaseResultMap">
+        select <include refid="Base_Column"/>
+        from <include refid="Table_Name"/>
+        where delete_flag =0
+        and success_flag != 1
+        <if test="companyName!= null and companyName != '' ">
+            and company_name like concat('%',#{companyName},'%')
+        </if>
+        <if test="categoryUniqueCode !=null and categoryUniqueCode != '' ">
+            and category_unique_code = #{categoryUniqueCode}
+        </if>
+        <if test="startTime !=null and startTime != ''">
+            and create_time <![CDATA[ >= ]]> #{startTime}
+        </if>
+        <if test="endTime !=null and endTime != ''">
+            and create_time <![CDATA[ < ]]> #{endTime}
+        </if>
+        <if test="uuId !=null and uuId != '' ">
+            and uuid like concat('%',#{uuId},'%')
+        </if>
+        <if test="checkKeyType != null and checkKeyType != ''">
+            and check_key_type = #{checkKeyType}
+        </if>
+        <if test="checkKeyValue != null and checkKeyValue != ''">
+            and check_key_value like concat('%',#{checkKeyValue},'%')
+        </if>
+        <if test="errorTypes != null and errorTypes.size() >0 ">
+            and success_flag in
+            <foreach collection="errorTypes" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        <if test="errorMsg != null and errorMsg != ''">
+            and error_msg like concat('%',#{errorMsg},'%')
+        </if>
+        order by create_time desc
+    </select>
+
+
+
+    <select id="countIotData" resultType="long">
+        select count(1)
+        from <include refid="Table_Name"/>
+        where delete_flag =0
+        and success_flag != 1
+        and create_time <![CDATA[ >= ]]> #{startTime}
+        and create_time <![CDATA[ < ]]> #{endTime}
+    </select>
+
+
+</mapper>

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.SleuthCheckPlanNodeSettingMapper">
+    <update id="updateLevel3nodeScope">
+        update sleuth_check_plan_node_setting
+        set node_scope = #{nodeScope} where
+        plan_node_setting_id in
+        <foreach collection="planNodeSettingIds" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </update>
+
+    <update id="updateLevel3nodeType">
+        update sleuth_check_plan_node_setting
+        set check_node_type = #{checkNodeType} where
+        plan_node_setting_id in
+        <foreach collection="planNodeSettingIds" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </update>
+
+
+    <update id="updateLevel3AchieveParty">
+        update sleuth_check_plan_node_setting
+        set achieve_party = #{achieveParty} where
+        plan_node_setting_id in
+        <foreach collection="planNodeSettingIds" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </update>
+
+
+    <select id="queryPlanNodeItems" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.PlanNodeItemBo">
+        select cpn2.parent_node_id      as sceneId,
+               pns.plan_node_setting_id as nodeItemId,
+               pns.plan_node_name       as nodeItemName,
+               pns.rule_config          as ruleConfig
+        from sleuth_check_plan_node_setting as pns
+                 left join sleuth_check_plan_node as cpn1 on pns.plan_node_id = cpn1.plan_node_id and cpn1.node_level =
+                                                                                                      ${@cn.ygyg.quality.sleuth.common.enums.PlanNodeLevelEnum@LEVEL_2.level} and
+                                                             cpn1.delete_flag = 0
+                 left join sleuth_check_plan_node as cpn2 on cpn1.parent_node_id = cpn2.plan_node_id and
+                                                             cpn2.node_level =
+                                                             ${@cn.ygyg.quality.sleuth.common.enums.PlanNodeLevelEnum@LEVEL_1.level} and
+                                                             cpn2.delete_flag = 0
+        where pns.delete_flag = ${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code}
+          and pns.node_level = ${@cn.ygyg.quality.sleuth.common.enums.PlanNodeLevelEnum@LEVEL_2.level}
+          and pns.plan_id = #{planId}
+        order by pns.create_time desc
+    </select>
+
+    <update id="delByPlanId">
+        update
+        <include refid="Table_Name"/>
+        set delete_flag = 1 ,update_by_user_id = #{userId} ,update_by_enterprise_id = #{eid}
+        where plan_id = #{planId} and node_level =#{nodeLevel} and delete_flag = 0
+    </update>
+
+
+    <select id="queryErrorInfoLM" resultType="java.util.Map">
+        select
+        s.plan_node_setting_id,
+        s.rule_config,
+        p.category_unique_code
+        from
+        sleuth_check_plan_node_setting s left join sleuth_check_plan p on s.plan_id = p.plan_id
+        where
+        <if test="eid != null">
+
+         </if>
+        <if test="nodeSettingId != null">
+            s.plan_node_setting_id = #{nodeSettingId}
+        </if>
+        <if test="nodeSettingId == null">
+            s.delete_flag = 0 and s.node_level=2 and s.update_time <![CDATA[ <= ]]> #{time}
+        </if>
+        limit #{limit}
+    </select>
+
+    <select id="queryErrorInfoLN" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column"/>
+        from
+        <include refid="Table_Name"/>
+        where delete_flag = 0 and node_level=2
+    </select>
+
+    <update id="updateTime">
+        update sleuth_check_plan_node_setting
+        set update_time = now()
+        where plan_node_setting_id = #{planNodeSettingId}
+    </update>
+
+    <update id="updateConfig" parameterType="cn.ygyg.quality.sleuth.core.domain.entity.SleuthCheckPlanNodeSetting">
+        update sleuth_check_plan_node_setting
+        set update_time = now(),rule_config = #{ruleConfig}
+        where plan_node_setting_id = #{planNodeSettingId}
+    </update>
+
+    <select id="getStandardItemUniqueCodeList" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.QuoteStandardItem">
+        select cpns.plan_id,
+               cpns.rule_config -> '$.ruleConfigs[*].standardItemUniqueCode' AS itemUniqueCodes
+        from quality_sleuth.sleuth_check_plan_node_setting cpns
+                 join quality_sleuth.sleuth_check_plan cp on cpns.plan_id = cp.plan_id
+        where cpns.delete_flag = 0
+          and cp.standard_unique_code = #{standardCode}
+          and cp.delete_flag = 0
+          and cp.state in (0, 1)
+          and cpns.node_level = 2
+          and cpns.rule_config -> '$.ruleConfigs[*].standardItemUniqueCode' is not null;
+    </select>
+
+    <update id="removeByPlanId">
+        update sleuth_check_plan_node_setting
+        set delete_flag=1
+        where plan_id = #{planId}
+    </update>
+</mapper>

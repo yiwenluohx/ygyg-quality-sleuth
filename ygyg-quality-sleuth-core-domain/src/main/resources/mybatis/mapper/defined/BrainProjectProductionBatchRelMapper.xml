@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.BrainProjectProductionBatchRelMapper">
+
+
+    <select id="selectGoodsListByParam" parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.ProBatchSearchCmd"
+            resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.GoodsBatchInfoBo">
+        select
+        batch_no batchNo,goods_code goodsCode,goods_name goodsName,category_unique_code categoryUniqueCode,
+                        production_batch_id productionBatchId,production_num productionNum,production_date productionDate,
+                        enterprise_id enterpriseId,project_id projectId
+        from
+        <include refid="Table_Name"/>
+        where delete_flag =0
+        <if test="enterpriseId!=null and enterpriseId>0L">
+            and enterprise_id = #{enterpriseId}
+        </if>
+        <if test="goodsCode!=null and goodsCode !=''">
+            and goods_code like concat('%',#{goodsCode},'%')
+        </if>
+        <if test="batchNo!=null and batchNo!=''">
+            and batch_no like concat('%',#{batchNo},'%')
+        </if>
+        <if test="goodsName!=null and goodsName!=''">
+            and goods_name like concat('%',#{goodsName},'%')
+        </if>
+        <if test="startTime!=null and startTime!= ''">
+            and production_date <![CDATA[ >= ]]> #{startTime}
+        </if>
+        <if test="endTime != null and endTime!=''">
+            and production_date <![CDATA[ <= ]]> #{endTime}
+        </if>
+        <if test="categoryUniqueCode!=null and categoryUniqueCode != ''">
+            and  category_unique_code = #{categoryUniqueCode}
+        </if>
+        order by create_time desc
+    </select>
+
+    <select id="queryByProjectIdList"
+            resultType="cn.ygyg.quality.sleuth.core.domain.entity.BrainProjectProductionBatchRel">
+        select
+        <include refid="Base_Column"/>
+        from
+        <include refid="Table_Name"/>
+        where delete_flag=0 and project_id in
+        <foreach collection="list" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
+    <select id="queryDeployCount" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.DeployCountBo">
+        select project_id as projectId, count(*) as deployCount
+        from brain_project_production_batch_rel where delete_flag = 0
+                                                  and project_id in
+        <foreach collection="projectIds" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        GROUP BY project_id
+    </select>
+    <select id="queryRelBrainProject"
+            resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.BrainProjectProductionBatchBo">
+        select pbr.project_id          as projectId,
+               scp.project_name        as projectName,
+               pbr.production_batch_id as productionBatchId
+        from brain_project_production_batch_rel as pbr
+                     left join sleuth_check_project as scp on pbr.project_id = scp.project_id and pbr.delete_flag = ${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code}
+                where pbr.delete_flag = ${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code}
+                  and pbr.enterprise_id = #{eid}
+                  and pbr.production_batch_id in
+        <foreach collection="batchIds" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+    <select id="queryEnterpriseName" resultType="java.lang.String">
+        SELECT enterprise_name FROM `brain_check_item_task` WHERE enterprise_id=#{eid} limit 1
+    </select>
+
+    <update id="updateProjectEid">
+        update  brain_project_production_batch_rel set project_id = #{projectId} where enterprise_id = #{enterpriseId} and delete_flag = 0 and category_unique_code = #{categoryUniqueCode}
+    </update>
+
+</mapper>

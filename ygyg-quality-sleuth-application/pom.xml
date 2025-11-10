@@ -1,0 +1,102 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>cn.ygyg.quality.sleuth</groupId>
+		<artifactId>ygyg-quality-sleuth</artifactId>
+		<version>0.0.1-SNAPSHOT</version>
+	</parent>
+	<artifactId>ygyg-quality-sleuth-application</artifactId>
+
+
+	<dependencies>
+		<!-- 权限依赖 -->
+		<dependency>
+			<groupId>cn.ygyg.auth</groupId>
+			<artifactId>ygyg-auth-client</artifactId>
+		</dependency>
+		<!--  用户中心client -->
+		<dependency>
+			<groupId>cn.ygyg.user</groupId>
+			<artifactId>ygyg-user-client</artifactId>
+		</dependency>
+		<!-- 依赖客户中心client -->
+		<dependency>
+			<groupId>cn.ygyg.customer</groupId>
+			<artifactId>ygyg-customer-client</artifactId>
+		</dependency>
+		<!-- 商品client -->
+		<dependency>
+			<groupId>cn.ygyg.goods.data</groupId>
+			<artifactId>ygyg-goods-data-client</artifactId>
+		</dependency>
+		<!-- 框架自动生成 start -->
+		<dependency>
+			<groupId>cn.ygyg.quality.sleuth</groupId>
+			<artifactId>ygyg-quality-sleuth-core-domain</artifactId>
+		</dependency>
+		<!--rdfa-mq-->
+		<dependency>
+			<groupId>top.rdfa.framework</groupId>
+			<artifactId>rdfa-mq-rocketmq</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>cn.ygyg.multipartcontract</groupId>
+			<artifactId>ygyg-multipart-contract-client</artifactId>
+		</dependency>
+
+	<!--	<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-stream</artifactId>
+		</dependency>-->
+	<!--
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-stream-binder-kafka</artifactId>
+		</dependency>
+-->
+		<dependency>
+			<groupId>cn.ygyg.quality.trace</groupId>
+			<artifactId>ygyg-quality-trace-client</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>cn.ygyg.data.yardtrace</groupId>
+			<artifactId>ygyg-data-yardtrace-client</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.kafka</groupId>
+			<artifactId>spring-kafka</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>cn.ygyg.platform.common</groupId>
+			<artifactId>ygyg-platform-common-client</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>cn.ygyg.workbench</groupId>
+			<artifactId>ygyg-workbench-client</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>cn.ygyg.quality.check</groupId>
+			<artifactId>ygyg-quality-check-client</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>cn.ygyg.quality.event</groupId>
+			<artifactId>ygyg-quality-event-client</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>cn.ygyg.data.platform</groupId>
+			<artifactId>data-platform-dcm-client</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>cn.ygyg.order</groupId>
+			<artifactId>ygyg-order-client</artifactId>
+		</dependency>
+	</dependencies>
+
+</project>

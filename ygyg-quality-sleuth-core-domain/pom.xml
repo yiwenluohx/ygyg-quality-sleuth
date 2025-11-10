@@ -1,0 +1,88 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>cn.ygyg.quality.sleuth</groupId>
+		<artifactId>ygyg-quality-sleuth</artifactId>
+		<version>0.0.1-SNAPSHOT</version>
+	</parent>
+	<artifactId>ygyg-quality-sleuth-core-domain</artifactId>
+
+	<dependencies>
+		<!-- 框架自动生成 start -->
+		<dependency>
+			<groupId>top.rdfa.framework</groupId>
+			<artifactId>rdfa-log-api</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>top.rdfa.framework</groupId>
+			<artifactId>rdfa-biz</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>top.rdfa.apollo</groupId>
+			<artifactId>rdfa-apollo-client</artifactId>
+		</dependency>
+		<!--        <dependency>-->
+		<!--            <groupId>cn.ygyg.framework</groupId>-->
+		<!--            <artifactId>ygyg-framework-beanmapper</artifactId>-->
+		<!--        </dependency>-->
+		<!--        <dependency>-->
+		<!--			<groupId>cn.ygyg.framework</groupId>-->
+		<!--			<artifactId>ygyg-framework-mybatis</artifactId>-->
+		<!--		</dependency>-->
+		<dependency>
+			<groupId>top.rdfa.framework</groupId>
+			<artifactId>rdfa-remoting-nacos</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>top.rdfa.framework</groupId>
+			<artifactId>rdfa-sentinel</artifactId>
+			<exclusions>
+				<exclusion>
+					<groupId>com.ctrip.framework.apollo</groupId>
+					<artifactId>apollo-client</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
+			<groupId>top.rdfa.framework</groupId>
+			<artifactId>rdfa-cache-jedis</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>top.rdfa.framework</groupId>
+			<artifactId>rdfa-concurrent-redis</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>cn.ygyg.framework</groupId>
+			<artifactId>ygyg-framework-snowflake</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>cn.ygyg.quality.sleuth</groupId>
+			<artifactId>ygyg-quality-sleuth-client</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>cn.ygyg.quality.sleuth</groupId>
+			<artifactId>ygyg-quality-sleuth-integration</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>cn.ygyg.quality.sleuth</groupId>
+			<artifactId>ygyg-quality-sleuth-common</artifactId>
+		</dependency>
+		<!--雪花算法依赖 client -->
+		<dependency>
+			<groupId>cn.ygyg.unifyid</groupId>
+			<artifactId>ygyg-unifyid-client</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-mongodb</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>cn.ygyg.framework</groupId>
+			<artifactId>ygyg-framework-distributed-lock</artifactId>
+		</dependency>
+    </dependencies>
+	
+</project>

@@ -1,0 +1,611 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.BrainCheckItemTaskMapper">
+
+
+    <select id="queryItemNameInfo" resultType="java.lang.Long">
+
+        select item_task_id from brain_check_item_task
+        where enterprise_id =#{enterpriseId}  and item_name = #{itemName} and delete_flag =0 and latest_recheck_flag = 1
+        and create_time <![CDATA[>=]]> #{startTime}
+        and create_time <![CDATA[<]]> #{endTime}
+
+
+    </select>
+
+    <select id="selectListByParam" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.ProjectItemTaskNodeBo">
+        select distinct project_id projectId,item_name itemName,parent_note_names parentNoteNames,production_batch_id
+        productionBatchId,scope_type scopeType,max(IFNULL(iot_check_time,create_time)) iotCheckTime
+        from
+        <include refid="Table_Name"/>
+        where production_batch_id = #{productionBatchId}
+        <if test="enterpriseId!=null and enterpriseId>0L">
+            and enterprise_id = #{enterpriseId}
+        </if>
+        and category_unique_code = #{categoryUniqueCode}
+        and latest_recheck_flag = 1
+        and delete_flag = 0
+        and result_code in
+        <foreach collection="resultCodes" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and dispose_code = 2
+        GROUP BY project_id,item_name
+        order by iotCheckTime desc
+    </select>
+
+    <select id="singleSearch" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.SingleAllSearchBo"
+            parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.SingleAllSearchCmd">
+        select b.enn_code as ennCode,b.project_id as projectId,
+               max(b.iot_check_time) as iotCheckTime,
+               max(b.create_time)as createTime,production_batch_id as productionBatchId,
+               b.batch_no as batchNo,b.goods_code as goodsCode,b.goods_name as goodsName,
+               sum(case when b.result_code!=0  then 1 else 0 end) as checkItemCount,
+               sum(case when b.result_code in (2,3) and dispose_code=2 then 1
+                   when b.result_code in (2,3) and dispose_code=1 and dispose_result=0 then 1
+                   else 0 end) as failItemCount,
+               b.category_unique_code as categoryUniqueCode,s.single_item_total_num as singleItemTotalNum,
+               s.single_item_checked_num as singleItemCheckedNum,s.batch_item_checked_num as batchItemCheckedNum,
+               s.check_status as checkStatus,s.result_status as resultStatus
+        from brain_check_item_task b
+        LEFT JOIN sleuth_check_statistics s ON b.project_id = s.project_id and b.enn_code=s.enn_code
+        where b.delete_flag=0 and b.enn_code !='' and latest_recheck_flag=1 and s.scope_type=0 and s.delete_flag=0
+        and b.production_batch_id=#{productionBatchId} and s.scene_type=0
+        <if test="eid !=null">
+            and b.enterprise_id=#{eid}
+        </if>
+        <if test="ennCode!=null and ennCode!=''">
+            AND b.enn_code like concat('%', #{ennCode}, '%')
+        </if>
+        <if test="goodsCode!=null and goodsCode!=''">
+            AND b.goods_code =#{goodsCode}
+        </if>
+        <if test="checkStatus!=null">
+            AND s.check_status =#{checkStatus}
+        </if>
+        <if test="resultStatus!=null">
+            AND s.result_status =#{resultStatus}
+        </if>
+        GROUP BY b.enn_code ORDER BY createTime desc
+    </select>
+
+    <select id="singleDetailQuery" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.SingleDetailResultBo"
+            parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.SingleDetailSearchCmd">
+        select b.item_task_id as itemTaskId,b.project_id as projectId,b.dispose_code as disposeCode,
+               b.dispose_result_type as disposeResult, b.item_name as itemName,b.result_code as resultCode,b.category_unique_code as categoryUniqueCode,
+        b.recheck_count as recheckCount,b.iot_check_time as iotCheckTime,b.create_time as createTime,
+        (select parent_note_names from sleuth_check_project_item_rule where delete_flag=0
+        and project_node_setting_id=b.project_node_setting_id limit 1) as namePath,
+        b.recheck_code as recheckCode
+        from brain_check_item_task b
+        where b.delete_flag=0 and b.enn_code !='' and b.enn_code =#{ennCode} and latest_recheck_flag=1
+        <if test="goodsCode!=null and goodsCode!=''">
+            AND b.goods_code =#{goodsCode}
+        </if>
+
+        ORDER BY b.iot_check_time desc
+    </select>
+
+
+    <select id="selectSampleCount" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.SampleCountInfoBo">
+        SELECT project_node_setting_id                       AS projectNodeSettingId,
+               count(CASE WHEN recheck_count = 1 THEN 1 END) AS sampleCount,
+               MAX(iot_check_time)                              AS lastDate,
+               MAX(create_time)                                 as createTime
+        FROM brain_check_item_task
+        WHERE production_batch_id = #{productionBatchId}
+          AND enterprise_id = #{eid}
+          AND delete_flag = 0
+          AND scope_type = 1
+        GROUP BY project_node_setting_id
+    </select>
+
+
+    <select id="selectItemSampleList" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.ItemSampleSearchBo">
+        select item_task_id itemTaskId,enn_code ennCode,sn_code snCode,batch_no batchNo,raw_material_batch_no
+        rawMaterialBatchNo,IFNULL(iot_check_time,create_time) iotCheckTime,result_code
+        resultCode,create_time createTime
+        from brain_check_item_task
+        where delete_flag = 0
+        and latest_recheck_flag = 1
+        and result_code in
+        <foreach collection="resultCodes" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and dispose_code = #{disposeCode}
+        and project_id = #{projectId}
+        and production_batch_id = #{productionBatchId}
+        and item_name = #{itemName}
+        <if test="enterpriseId!=null and enterpriseId>0L">
+            and enterprise_id = #{enterpriseId}
+        </if>
+        order by iotCheckTime desc
+    </select>
+
+
+    <select id="selectAllEnterprise" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.EnterpriseInfoBo">
+        select distinct enterprise_id enterpriseId, enterprise_name enterpriseName
+        from brain_check_item_task
+        where delete_flag = 0
+        order by enterprise_name
+    </select>
+
+
+    <select id="countNotHandledByBatchIdAndEntId"
+            resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.EntBatchResultCountBo">
+        select production_batch_id productionBatchId,enterprise_id enterpriseId,
+        sum(IF( result_code =2 AND dispose_code = 2, 1, 0 )) unqualifiedNum,
+        sum(IF( result_code =3 AND dispose_code = 2, 1, 0 )) invalidNum,
+        sum(if(dispose_code=1 and dispose_result=0,1,0)) notComplianceNum
+        from
+        <include refid="Table_Name"/>
+        where delete_flag =0
+        and latest_recheck_flag = #{latestRecheckFlag}
+        and result_code in
+        <foreach collection="resultCodes" index="index" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and production_batch_id in
+        <foreach collection="productionBatchIds" item="batchId" index="index" open="(" close=")" separator=",">
+            #{batchId}
+        </foreach>
+        and enterprise_id in
+        <foreach collection="enterpriseIds" item="eid" index="index" open="(" close=")" separator=",">
+            #{eid}
+        </foreach>
+        group by production_batch_id,enterprise_id
+    </select>
+
+
+    <select id="countItemNotHandledByBatchIdAndEntId"
+            resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.ItemEntBatchCountBo">
+        select production_batch_id productionBatchId,enterprise_id enterpriseId,item_name itemName,result_code
+        resultCode,count(1) num
+        from
+        <include refid="Table_Name"/>
+        where delete_flag =0
+        and dispose_code = 2
+        and latest_recheck_flag = 1
+        and result_code in
+        <foreach collection="resultCodes" index="index" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and production_batch_id in
+        <foreach collection="productionBatchIds" item="batchId" index="index" open="(" close=")" separator=",">
+            #{batchId}
+        </foreach>
+        and enterprise_id in
+        <foreach collection="enterpriseIds" item="eid" index="index" open="(" close=")" separator=",">
+            #{eid}
+        </foreach>
+        group by production_batch_id,enterprise_id,item_name,result_code
+    </select>
+
+    <select id="queryCheckWarn" resultType="cn.ygyg.quality.sleuth.core.domain.entity.BrainCheckItemTask">
+        select
+        <include refid="Base_Column"/>
+        from
+        <include refid="Table_Name"/>
+        where delete_flag =0
+        and result_code in(2,3)
+        and dispose_code = 2
+        and latest_recheck_flag=1
+        <if test="batchIdList != null and batchIdList.size() > 0">
+            and production_batch_id in
+            <foreach collection="batchIdList" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        and enterprise_id = #{eid}
+        <if test="projectId != null">
+            and project_id = #{projectId}
+        </if>
+        order by create_time DESC
+    </select>
+
+    <select id="relNotRedData" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column"/>
+        from
+        <include refid="Table_Name"/>
+        where delete_flag = 0 and read_flag=0
+        <if test="productionBatchIds != null and productionBatchIds.size !=0">
+            production_batch_id in
+            <foreach collection="productionBatchIds" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        and project_id = #{projectId}
+        <if test="eId != null">
+            and enterprise_id = #{eId}
+        </if>
+        order by update_time
+        limit 1;
+    </select>
+
+    <select id="enncodeBadCount" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.SampleCountInfoBo">
+        SELECT
+            sum(case when dispose_code=2  then 1
+                       when dispose_code=1 and dispose_result =0 then 1 else 0 end ) AS badCount,
+            project_node_setting_id AS projectNodeSettingId
+        FROM
+            brain_check_item_task
+        WHERE
+            enn_code != 0
+		 AND enterprise_id = #{eid}
+         AND production_batch_id =#{productionBatchId}
+         AND scope_type = 1
+         AND delete_flag = 0
+         AND latest_recheck_flag=1
+         AND result_code in(2,3)
+        GROUP BY
+            project_node_setting_id
+    </select>
+    <select id="batchBadCount" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.SampleCountInfoBo">
+        SELECT sum(case when dispose_code=2  then 1
+                          when dispose_code=1 and dispose_result =0 then 1 else 0 end ) as badCount, project_node_setting_id as projectNodeSettingId
+        FROM `brain_check_item_task`
+        WHERE production_batch_id = #{productionBatchId}
+          AND scope_type = 1
+          AND enn_code = 0
+          AND enterprise_id = #{eid}
+          AND result_code in(2,3)
+          AND delete_flag=0
+        GROUP BY project_node_setting_id
+    </select>
+
+    <select id="selectTasksByBatchIds" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column"/>
+        from
+        <include refid="Table_Name"/>
+        where delete_flag = 0
+        and production_batch_id in
+        <foreach collection="productionBatchIds" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+
+    </select>
+
+
+    <update id="deleteLogicBatchTask">
+        update
+        <include refid="Table_Name"/>
+        set delete_flag = 1 where item_task_id in
+        <foreach collection="taskIds" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </update>
+
+    <update id="deleteLogicBatchTaskByUuid">
+        update   <include refid="Table_Name"/>  set delete_flag = 1 where message_uuid in
+        <foreach collection="uuids" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </update>
+
+    <update id="updateRecheckCodeUpdateLatest">
+        update
+        <include refid="Table_Name"/>
+        set latest_recheck_flag = 0 where delete_flag = 0 and recheck_code in
+        <foreach collection="recheckCodes" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+
+    </update>
+
+    <select id="wash" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column"/>
+        from
+        <include refid="Table_Name"/>
+        where project_node_setting_id in ( SELECT project_node_setting_id from quality_sleuth.sleuth_check_project_item_rule where item_rule_condition = 'JHvsBZ')
+        and delete_flag =0 limit #{limit}
+    </select>
+
+
+
+
+    <select id="selectFailItemDetailInfo" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.ItemDetailErrorInfo">
+        select task.sn_code snCode,task.enn_code ennCode,task.batch_no batchNo,task.raw_material_batch_no
+        rawMaterialBatchNo, task.scope_type scopeType,task.item_name itemName,
+        task.dispose_result_type disposeResultType,task.create_time checkTime,detail.rule_config ruleConfig
+        from brain_check_item_task task join brain_check_item_task_detail detail on task.item_task_id =
+        detail.item_task_id
+        where task.delete_flag =0 and detail.delete_flag =0 and task.latest_recheck_flag =1
+        and task.item_name =#{itemName}
+        and task.result_code in (2,3)
+        and task.enterprise_id = #{enterpriseId}
+        and task.category_unique_code in
+        <foreach collection="categoryUniqueCodes" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and task.create_time <![CDATA[>=]]> #{startDate}
+        and task.create_time <![CDATA[<]]> #{endDate}
+        <if test="disposeResultType != null ">
+            and task.dispose_result_type = #{disposeResultType}
+        </if>
+        order by task.create_time desc
+    </select>
+
+    <select id="queryStatistics" resultType="cn.ygyg.quality.sleuth.core.domain.model.SleuthCheckItemStatisticsBo">
+        select
+        item_name AS itemName,
+        batch_no as batch_no,
+        category_unique_code AS category_unique_code,
+        enterprise_id AS enterprise_id,
+        enterprise_name AS enterprise_name,
+        goods_code as goodsCode,
+        scope_type AS node_scope,
+        0 AS scene_type,
+        sum(
+        CASE
+        WHEN (latest_recheck_flag = 1) THEN 1
+        else 0
+        END  ) AS total_num,
+        sum( CASE
+        WHEN (result_code = 1 and latest_recheck_flag = 1) THEN 1
+        else 0
+        END  )  as true_num,
+        sum( CASE
+        WHEN (result_code = 2 or result_code = 3) THEN 1
+        else 0
+        END  )  as false_num,
+        sum( CASE
+        WHEN ((result_code = 2 or result_code = 3) and dispose_code = 2) THEN 1
+        else 0
+        END  )  as dispose_num
+        from
+        <include refid="Table_Name"/>
+        where delete_flag = 0 and (latest_recheck_flag = 1 or dispose_info_id>0)
+        <if test="startTime != null">
+            AND create_time <![CDATA[ >= ]]> #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND  create_time <![CDATA[ < ]]> #{endTime}
+        </if>
+        group by
+        enterprise_id,
+        category_unique_code,
+        batch_no,
+        item_name,
+        goods_code
+        ;
+    </select>
+    <select id="queryExceptionGoodsCount"
+            resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.ExceptionSurveyBo">
+        SELECT
+            d.item_rule_name as checkItemName,
+            count(DISTINCT CASE WHEN 0 = #{scopeType} THEN enn_code ELSE batch_no END) as goodsCount
+        FROM
+            brain_check_item_task AS b
+                LEFT JOIN brain_check_item_task_detail AS d ON b.item_task_id = d.item_task_id
+        WHERE
+            b.item_name = #{itemName}
+            <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(batchNoList)">
+                AND batch_no in
+                <foreach collection="batchNoList" index="index" item="item" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+            AND b.enterprise_id = #{enterpriseId}
+            AND b.delete_flag = 0
+            AND d.delete_flag = 0
+            AND b.dispose_code = 2
+            AND d.result_code in (2,3)
+            AND b.latest_recheck_flag = 1
+            AND category_unique_code in
+            <foreach collection="categoryUniqueCodeList" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        GROUP BY
+            d.item_rule_name
+    </select>
+    <select id="queryAnomalyCountByTime"
+            resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.AnomalyCountByTimeBo">
+        SELECT
+            DATE_FORMAT( create_time, '%Y-%m-%d' ) AS dateTime,
+            count( DISTINCT CASE WHEN 0 = #{scopeType} THEN enn_code ELSE batch_no END ) AS count
+        FROM
+            brain_check_item_task
+        WHERE
+            delete_flag = 0
+          AND item_name = #{itemName}
+          AND enterprise_id = #{enterpriseId}
+          AND result_code = 2
+        GROUP BY
+            dateTime
+    </select>
+
+
+    <select id="qualityAbnormalTotal" resultType="java.lang.Long">
+        select count(DISTINCT enn_code)
+        from brain_check_item_task
+        where delete_flag=0 and enterprise_id= #{enterpriseId} and result_code in (2,3) and enn_code!=''
+          and latest_recheck_flag=1 and category_unique_code in
+        <foreach collection="categoryUniqueCodeList" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        <if test="disposeStatus != null">
+            AND  dispose_code=#{disposeStatus}
+        </if>
+        <if test="itemName != null">
+            AND  item_name=#{itemName}
+        </if>
+        <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(batchList)">
+            AND batch_no in
+            <foreach collection="batchList" index="index" item="item" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+    </select>
+
+    <update id="updateAbnormalDisposeInfo">
+        UPDATE brain_check_item_task
+        SET
+        `dispose_result_type` = #{disposeResultType},
+        `dispose_info_id` = #{disposeInfoId},
+        `dispose_result` = #{disposeResult},
+        `dispose_code` = 1
+        WHERE
+        `delete_flag` = 0
+        AND dispose_code = 2
+        AND latest_recheck_flag = 1
+        AND `create_time` <![CDATA[ <= ]]> #{date}
+        <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(batchNoList)">
+            AND batch_no in
+            <foreach collection="batchNoList" index="index" item="item" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        AND `result_code` in (2,3)
+        AND `item_name` = #{itemName}
+        AND `enterprise_id` = #{enterpriseId}
+        AND category_unique_code in
+        <foreach collection="categoryUniqueCodes" index="index" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </update>
+    <update id="updateTaskByDisposeInfoId">
+        UPDATE brain_check_item_task
+        SET `dispose_result_type` = #{disposeResultType},
+            `dispose_result`  = #{disposeResult}
+        WHERE `delete_flag` = 0
+          AND dispose_code = 1
+          AND `dispose_info_id` = #{disposeInfoId}
+    </update>
+
+
+    <select id="selectSingleData" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column"/>
+        from brain_check_item_task
+        where  latest_recheck_flag =1
+        and delete_flag =0
+        and result_code in (1,2,3)
+        <if test="entId != null and entId >0L">
+            and enterprise_id = #{entId}
+        </if>
+        and item_task_id > #{startId}
+        <if test="endId != null and endId > 0L">
+            and item_task_id <![CDATA[ <= ]]> #{endId}
+        </if>
+        order by item_task_id
+        limit 500
+    </select>
+    <select id="selectItemIndexDistributionBos"
+            resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.ItemIndexDistributionBo">
+        SELECT
+            t.enn_code as ennCode,
+            d.actual_value as actualValue,
+            d.rule_config as ruleConfig
+        FROM
+            brain_check_item_task as t
+                LEFT JOIN brain_check_item_task_detail as d ON t.item_task_id = d.item_task_id
+        WHERE
+            t.delete_flag = 0
+            AND d.delete_flag = 0
+            AND d.item_rule_name = #{checkItemName}
+            AND d.result_code in (2,3)
+            <if test="goodsCode != null">
+                AND t.goods_code = #{goodsCode}
+            </if>
+            <if test="disposeInfoId != null">
+                AND t.dispose_info_id = #{disposeInfoId}
+            </if>
+            <if test="disposeInfoId == null">
+                AND t.latest_recheck_flag = 1
+                AND t.enterprise_id = #{enterpriseId}
+                AND t.category_unique_code in
+                <foreach collection="categoryUniqueCodes" index="index" item="item" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+                AND t.item_name = #{itemName}
+                AND t.scope_type = #{scopeType}
+                AND t.dispose_code = 2
+            </if>
+    </select>
+
+
+
+    <select id="selectByEnnCodeList" resultMap="BaseResultMap">
+        select <include refid="Base_Column"/>
+        from brain_check_item_task
+        where enn_code in
+        <foreach collection="codeList" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and latest_recheck_flag =1
+        and delete_flag =0 and result_code in (1,2,3)
+    </select>
+
+
+    <select id="batchGoodsAnomalyCount" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.AbnormalGoodsCountBo" parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.QualityIndexQueryCmd">
+        select count(DISTINCT enn_code) AS goodsCount,batch_no AS batchNo
+        from brain_check_item_task
+        where delete_flag=0 and enterprise_id= #{enterpriseId} and result_code in (2,3) and enn_code!=''
+        and latest_recheck_flag=1 and category_unique_code in
+        <foreach collection="categoryUniqueCodeList" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        <if test="disposeStatus != null">
+            AND  dispose_code=#{disposeStatus}
+        </if>
+        <if test="itemName != null">
+            AND  item_name=#{itemName}
+        </if>
+        <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(batchList)">
+            AND batch_no in
+            <foreach collection="batchList" index="index" item="item" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        GROUP BY batch_no
+    </select>
+
+
+    <select id="selectTaskIdByDisposeInfoId" resultType="java.lang.Long">
+        SELECT
+            item_task_id
+        FROM
+            brain_check_item_task
+        WHERE
+            dispose_info_id = #{disposeInfoId}
+          AND delete_flag = 0
+    </select>
+
+    <select id="getMaxCheckTimeByItemName" resultType="java.util.Date">
+        select  create_time from brain_check_item_task
+        where delete_flag=0 and `item_name` = #{itemName} and batch_no = #{batchNo} and `enterprise_id` = #{enterpriseId} order by create_time desc limit 1
+    </select>
+
+
+
+    <select id="selectProducedNumByBatchInfo" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.EntBatchProducedCountBo">
+        SELECT
+            production_batch_id productionBatchId,
+            enterprise_id enterpriseId,
+            category_unique_code categoryUniqueCode,
+            count( DISTINCT enn_code ) codeNum
+        FROM
+            brain_check_item_task
+        WHERE delete_flag = 0 and enn_code <![CDATA[ <> ]]> ''
+        and enterprise_id in
+        <foreach collection="entIds" index="index" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and production_batch_id in
+        <foreach collection="batchIds" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and category_unique_code in
+        <foreach collection="categoryUniqueCodes" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        GROUP BY
+            production_batch_id,
+            enterprise_id,
+            category_unique_code
+    </select>
+
+</mapper>

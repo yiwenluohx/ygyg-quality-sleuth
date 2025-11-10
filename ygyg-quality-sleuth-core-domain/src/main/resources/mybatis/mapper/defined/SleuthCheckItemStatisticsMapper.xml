@@ -1,0 +1,685 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.SleuthCheckItemStatisticsMapper">
+
+    <update id="updateCreateTimeStatisticsIds">
+        UPDATE sleuth_check_item_statistics
+        set create_time = now()
+        where item_statistics_id in
+        <foreach collection="itemStatisticsIds" index="index" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </update>
+
+    <update id="updateDisposeDefaultStatistics">
+        UPDATE sleuth_check_item_statistics
+        set dispose_status = 0
+        where item_statistics_id in
+        <foreach collection="itemStatisticsIds" index="index" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and dispose_status = 2
+    </update>
+
+    <update id="deleteStatistics">
+        UPDATE sleuth_check_item_statistics
+        SET delete_flag = 1
+        where statistics_type = #{statisticsType}
+          and statistics_time = #{endTime}
+    </update>
+
+    <update id="updateStatisticsDisposeInfo">
+        UPDATE sleuth_check_item_statistics
+        SET `dispose_status` = 1,
+        `dispose_info_id` = #{disposeInfoId},
+        `dispose_result_type` = #{disposeResultType},
+        `dispose_result` = #{disposeResult}
+        WHERE
+        item_name = #{itemName}
+        AND scene_type = #{sceneType}
+        <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(batchNoList)">
+            AND batch_no in
+            <foreach collection="batchNoList" index="index" item="item" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        AND enterprise_id = #{enterpriseId}
+        AND delete_flag = 0
+        AND class_type = #{classType}
+        AND dispose_status = 2
+    </update>
+
+    <update id="updateCheckItemForDeleted">
+        UPDATE sleuth_check_item_statistics
+        SET delete_flag = 1
+        where scene_type = 3
+          and statistics_time <![CDATA[>=]]> #{startDate}
+          and statistics_time <![CDATA[<=]]> #{endDate}
+    </update>
+
+
+    <select id="selectErrorListByParam" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.CheckItemErrorCountBo">
+        select
+        item_name as itemName,sum(total_num) as totalNum,sum(true_num) as trueNum
+        <if test="status != null">
+            ,sum(if(dispose_status=2,false_num,0)) as falseNum
+        </if>
+        <if test="status == null">
+            ,sum(false_num) as falseNum
+        </if>
+        from
+        <include refid="Table_Name"/>
+        where delete_flag =0
+        and category_unique_code in
+        <foreach collection="categoryUniqueCodes" index="index" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and item_name in
+        <foreach collection="itemNameList" index="index" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        <!--        <if test="status != null">-->
+        <!--            and dispose_status = #{status}-->
+        <!--        </if>-->
+        and scene_type <![CDATA[<>]]> 3
+        and enterprise_id = #{enterpriseId}
+        and statistics_time <![CDATA[>=]]> #{startDate}
+        and statistics_time <![CDATA[<=]]> #{endDate}
+        group by item_name
+        order by falseNum desc
+    </select>
+
+
+    <select id="selectErrorCheckItemList" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.CheckItemMonitorBo">
+        select item_name itemName, sum(total_num) totalNum,sum(true_num) trueNum,sum(false_num)
+        falseNum,DATE_FORMAT(statistics_time,'%Y-%m-%d') statisticsTime
+        from
+        <include refid="Table_Name"/>
+        where delete_flag =0
+        and enterprise_id = #{base.enterpriseId}
+        and statistics_time <![CDATA[>=]]> #{base.startDate}
+        and statistics_time <![CDATA[<=]]> #{base.endDate}
+        and category_unique_code in
+        <foreach collection="base.categoryUniqueCodes" index="index" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and scene_type = #{type}
+        and item_name in
+        <foreach collection="base.itemNameList" index="index" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        GROUP BY statisticsTime
+        order by statisticsTime
+    </select>
+
+
+    <select id="selectErrorSleuthItemList" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.CheckItemMonitorBo">
+        select item_name itemName, sum(total_num) totalNum,sum(true_num) trueNum,sum(false_num)
+        falseNum,DATE_FORMAT(statistics_time,'%Y-%m-%d') statisticsTime
+        from
+        <include refid="Table_Name"/>
+        where delete_flag =0
+        and enterprise_id = #{enterpriseId}
+        and statistics_time <![CDATA[>=]]> #{startDate}
+        and statistics_time <![CDATA[<=]]> #{endDate}
+        and category_unique_code in
+        <foreach collection="categoryUniqueCodes" index="index" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and scene_type = #{sceneType}
+        and item_name =#{itemName}
+        GROUP BY statisticsTime
+        order by statisticsTime
+    </select>
+
+
+    <select id="countAbnormalReason" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.ErrorReasonCountBo">
+        select dispose_result_type disposeResultType,count(1) countNum
+        from
+        <include refid="Table_Name"/>
+        where delete_flag =0
+        and enterprise_id = #{enterpriseId}
+        and statistics_time <![CDATA[>=]]> #{startDate}
+        and statistics_time <![CDATA[<=]]> #{endDate}
+        and scene_type <![CDATA[<>]]> 3
+        <!--只统计处理过的-->
+        and dispose_status =1
+        and category_unique_code in
+        <foreach collection="categoryUniqueCodes" index="index" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and item_name in
+        <foreach collection="itemNameList" index="index" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        group by dispose_result_type
+    </select>
+
+
+    <select id="countInstorageErrorListByParam"
+            resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.CheckItemErrorCountBo">
+        select
+        item_name as itemName,sum(total_num) as totalNum,sum(true_num) as trueNum,sum(false_num) as falseNum
+        from
+        <include refid="Table_Name"/>
+        where delete_flag =0
+        and category_unique_code in
+        <foreach collection="categoryUniqueCodes" index="index" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and scene_type = 3
+        and enterprise_id = #{enterpriseId}
+        and statistics_time <![CDATA[>=]]> #{startDate}
+        and statistics_time <![CDATA[<=]]> #{endDate}
+        group by item_name
+        order by falseNum desc
+    </select>
+
+
+    <select id="selectQualityItemList" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column"/>
+        from
+        <include refid="Table_Name"/>
+        where delete_flag =0
+        and category_unique_code in
+        <foreach collection="categoryUniqueCodes" index="index" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        <if test="itemNameList!=null and itemNameList.size()>0">
+            and item_name in
+            <foreach collection="itemNameList" index="index" item="item" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        and scene_type = 3
+        and false_num > 0
+        and enterprise_id = #{enterpriseId}
+        and statistics_time <![CDATA[>=]]> #{startDate}
+        and statistics_time <![CDATA[<=]]> #{endDate}
+        order by statistics_time desc
+    </select>
+
+
+    <select id="selectErrorItemInfo" parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.CheckItemErrorBaseCmd"
+            resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.ErrorItemInfoBo">
+        select distinct item_name itemName,scene_type sceneType from sleuth_check_item_statistics
+        where delete_flag =0 and scene_type in
+        <foreach collection="scenes" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and category_unique_code in
+        <foreach collection="base.categoryUniqueCodes" index="index" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        <if test="type == 'SLEUTH' and base.itemNameList != null and base.itemNameList.size()>0">
+            and item_name in
+            <foreach collection="base.itemNameList" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        and enterprise_id = #{base.enterpriseId}
+        and statistics_time <![CDATA[>=]]> #{base.startDate}
+        and statistics_time <![CDATA[<=]]> #{base.endDate}
+    </select>
+
+  <select id="supplierQualitySearch" parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.SupplierQualitySearchCmd" resultType="cn.ygyg.quality.sleuth.core.domain.entity.SleuthCheckItemStatistics">
+      select
+      item_name as itemName,
+      enterprise_id as enterpriseId,
+      enterprise_name as enterpriseName,
+      max(create_time) as createTime,
+      <if test="itemNameGroup!=null and itemNameGroup.size()>0">
+          sum(case when
+           item_name not in
+          <foreach collection="itemNameGroup" index="index" item="item" open="(" close=")" separator=",">
+              #{item}
+          </foreach>
+          and scene_type=0 and dispose_status=2 then false_num else 0 end )as falseNum
+      </if>
+      <if test="itemNameGroup ==null">
+          sum(case when scene_type=0 and dispose_status=2 then false_num else 0 end )as falseNum
+      </if>
+      from
+      <include refid="Table_Name"/>
+          where delete_flag=0 and scene_type in (0,1,2) and class_type=#{classType}
+      <if test="beginTime != null">
+          AND statistics_time &gt;= #{beginTime}
+      </if>
+      <if test="endTime != null">
+          AND statistics_time &lt;= #{endTime}
+      </if>
+      GROUP BY enterprise_id
+      ORDER BY falseNum DESC
+  </select>
+
+
+    <select id="selectListByEnterpriseIds"
+            parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.SupplierQualitySearchCmd"
+            resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.SupplierQualitySearchBo">
+        select enterprise_id as enterpriseId,scene_type as sceneType,sum(false_num)as totalNum,sum(true_num)as trueNum,
+        sum( CASE WHEN dispose_status = 2 THEN false_num ELSE 0 END ) AS falseNum,
+        sum(total_num)as rawAllCount
+        from sleuth_check_item_statistics
+        where delete_flag=0 and class_type=#{classType}
+        and enterprise_id in
+        <foreach collection="enterpriseIds" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        <if test="disposeStatus != null">
+            and dispose_status=0
+        </if>
+        <if test="beginTime != null">
+            AND statistics_time &gt;= #{beginTime}
+        </if>
+        <if test="endTime != null">
+            AND statistics_time &lt;= #{endTime}
+        </if>
+        <if test="itemNameGroup!=null and itemNameGroup.size()>0">
+            and item_name not in
+            <foreach collection="itemNameGroup" index="index" item="item" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        GROUP BY enterprise_id,scene_type
+    </select>
+
+    <select id="selectQualityIndex" parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.QualityIndexQueryCmd"
+            resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.QualityIndexQueryBo">
+        select sum(false_num) as allNumber, sum(true_num)as frequency,sum(total_num) as runningTotal,
+        sum(case when dispose_status=2 then false_num else 0 end) as pendingNumber,
+        max(create_time) as statisticsTime
+        from sleuth_check_item_statistics
+        where delete_flag=0 and enterprise_id= #{enterpriseId} and class_type=#{classType}
+        <if test="categoryUniqueCodeList != null and categoryUniqueCodeList.size() != 0">
+            and category_unique_code in
+            <foreach collection="categoryUniqueCodeList" item="item" index="index" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+
+        <if test="status!=3 and itemNameByGroup != null and itemNameByGroup.size() != 0">
+            and item_name in
+            <foreach collection="itemNameByGroup" item="itemName" index="index" open="(" separator="," close=")">
+                #{itemName}
+            </foreach>
+        </if>
+        <if test="status != null and status==3">
+            and item_name not in
+            <foreach collection="itemNameByGroup" item="itemName" index="index" open="(" separator="," close=")">
+                #{itemName}
+            </foreach>
+        </if>
+        <if test="disposeStatus != null">
+            and dispose_status =#{disposeStatus}
+        </if>
+        <if test="sceneType != null and sceneType !=-1">
+            and scene_type =#{sceneType}
+        </if>
+        <if test="sceneType != null and sceneType ==-1">
+            and scene_type in (0,1,2)
+        </if>
+    </select>
+
+    <select id="selectBatchNumber" resultType="java.lang.Long">
+        select count(DISTINCT batch_no) from sleuth_check_item_statistics
+        where delete_flag=0 and false_num>0 and enterprise_id = #{enterpriseId}
+        and category_unique_code in
+        <foreach collection="categoryUniqueCodeList" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        <if test="itemName != null">
+            and item_name =#{itemName}
+        </if>
+        <if test="disposeStatus != null">
+            and dispose_status =#{disposeStatus}
+        </if>
+    </select>
+
+    <select id="abnormalModuleQuery" resultType="cn.ygyg.quality.sleuth.core.domain.entity.SleuthCheckItemStatistics"
+            parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.QualityIndexQueryCmd">
+        select scene_type as sceneType,item_name as itemName,
+        sum(case when dispose_status=2 then false_num else 0 end )falseNum,
+        sum(case when dispose_status=1 then false_num else 0 end )trueNum,
+        node_scope as nodeScope,max(statistics_time) as statisticsTime,
+        max(create_time) as createTime
+        from sleuth_check_item_statistics
+        where delete_flag=0 and enterprise_id= #{enterpriseId} and scene_type in (0,2)
+        and category_unique_code in
+        <foreach collection="categoryUniqueCodeList" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        <if test="disposeStatus != null">
+            and dispose_status=#{disposeStatus}
+        </if>
+        GROUP BY scene_type, item_name
+        ORDER BY falseNum desc,trueNum desc
+    </select>
+
+    <select id="queryItemNames" resultType="cn.ygyg.quality.sleuth.core.domain.entity.SleuthCheckItemStatistics"
+            parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.QualityIndexQueryCmd">
+        select item_name as itemName
+        from sleuth_check_item_statistics
+        where delete_flag=0 and false_num>0 and enterprise_id= #{enterpriseId} and class_type=#{classType}
+        and category_unique_code in
+        <foreach collection="categoryUniqueCodeList" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        <if test="sceneType != null">
+            and scene_type=#{sceneType}
+        </if>
+        <if test="status != null and status==3">
+            and item_name not in
+            <foreach collection="itemNameByGroup" item="itemName" index="index" open="(" separator="," close=")">
+                #{itemName}
+            </foreach>
+        </if>
+        GROUP BY item_name
+    </select>
+
+    <select id="selectItemCategoryList" resultType="cn.ygyg.quality.sleuth.core.domain.entity.SleuthCheckItemStatistics"
+            parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.QualityIndexQueryCmd">
+        select scene_type as sceneType,item_name as itemName ,batch_no as batchNo,goods_code as goodsCode
+        from sleuth_check_item_statistics
+        where  delete_flag=0 and enterprise_id= #{enterpriseId}
+        and category_unique_code in
+        <foreach collection="categoryUniqueCodeList" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        <if test="disposeStatus == 2">
+            and false_num>0 and dispose_status=2
+        </if>
+        GROUP BY batch_no,goods_code,scene_type,item_name
+    </select>
+
+    <select id="queryCountGroupByScene"
+            parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.QualityIndexQueryCmd"
+            resultType="cn.ygyg.quality.sleuth.core.domain.entity.SleuthCheckItemStatistics">
+        select enterprise_id as enterpriseId,scene_type as classType,sum(total_num)as totalNum,sum(true_num)as trueNum,
+        sum(false_num)as falseNum
+        from sleuth_check_item_statistics
+        where delete_flag=0
+        and category_unique_code in
+        <foreach collection="categoryUniqueCodeList" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        <if test="disposeStatus != null">
+            and dispose_status=0
+        </if>
+        <if test="sceneType != null">
+            AND scene_type =#{sceneType}
+        </if>
+        <if test="itemNameGroup != null and itemNameGroup.size() != 0">
+            and item_name in
+            <foreach collection="itemNameGroup" item="item" index="index" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+    </select>
+    <select id="maxStatisticsDate" resultType="java.util.Date">
+        SELECT max(statistics_time)
+        FROM sleuth_check_item_statistics
+        WHERE delete_flag = 0
+        AND scene_type = #{sceneType}
+        AND enterprise_id = #{enterpriseId}
+        AND dispose_status = 2
+        AND item_name = #{itemName}
+        <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(batchNoList)">
+            AND batch_no in
+            <foreach collection="batchNoList" index="index" item="item" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+    </select>
+
+    <select id="classifyQuery" resultType="cn.ygyg.quality.sleuth.core.domain.entity.SleuthCheckItemStatistics">
+        select class_type as classType, max(statistics_time) as statisticsTime
+        FROM sleuth_check_item_statistics
+        where delete_flag = 0
+          and enterprise_id = #{enterpriseId}
+        group by class_type
+    </select>
+
+    <select id="selectPeStatisticsListVo"
+            parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.QualityIndexQueryCmd"
+            resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.QualityIndexQueryBo">
+        select enterprise_id as enterpriseId,sum(false_num) as allNumber, sum(true_num)as frequency,sum(total_num) as
+        RunningTotal,
+        sum(case when dispose_status=2 then false_num else 0 end) as pendingNumber
+        from sleuth_check_item_statistics
+        where delete_flag=0 and class_type=#{classType}
+        <if test="categoryUniqueCodeList != null and categoryUniqueCodeList.size() != 0">
+            and category_unique_code in
+            <foreach collection="categoryUniqueCodeList" item="item" index="index" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+
+        <if test="status!=3 and itemNameByGroup != null and itemNameByGroup.size() != 0">
+            and item_name in
+            <foreach collection="itemNameByGroup" item="itemName" index="index" open="(" separator="," close=")">
+                #{itemName}
+            </foreach>
+        </if>
+        <if test="status != null and status==3">
+            and item_name not in
+            <foreach collection="itemNameByGroup" item="itemName" index="index" open="(" separator="," close=")">
+                #{itemName}
+            </foreach>
+        </if>
+        <if test="sceneType != null">
+            and scene_type =#{sceneType}
+        </if>
+        <if test="enterpriseIds!=null and enterpriseIds.size()>0">
+            and enterprise_id in
+            <foreach collection="enterpriseIds" index="index" item="item" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        group by enterprise_id
+    </select>
+
+
+    <select id="peStatistic" parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.QualityIndexQueryCmd"
+            resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.SupplierQualityStatisticBo">
+        select enterprise_id as enterpriseId,
+        sum(case when item_name in
+        <foreach collection="jyyItemNameGroup" item="itemName" index="index" open="(" separator="," close=")">
+            #{itemName}
+        </foreach>
+        then total_num else 0 end) as hydroTotalNum,
+        sum(case when item_name in
+        <foreach collection="jyyItemNameGroup" item="itemName" index="index" open="(" separator="," close=")">
+            #{itemName}
+        </foreach>
+        then true_num else 0 end) as hydroTrueNum,
+        sum(case when item_name in
+        <foreach collection="rawItemNameGroup" item="itemName" index="index" open="(" separator="," close=")">
+            #{itemName}
+        </foreach>
+        then true_num else 0 end) as rawTrueNum,
+        sum(case when item_name in
+        <foreach collection="rawItemNameGroup" item="itemName" index="index" open="(" separator="," close=")">
+            #{itemName}
+        </foreach>
+        and dispose_status=2
+        then false_num else 0 end) as rawPendingNumber,
+        sum(case when item_name in
+        <foreach collection="rawItemNameGroup" item="itemName" index="index" open="(" separator="," close=")">
+            #{itemName}
+        </foreach>
+        then false_num else 0 end) as checkNumber,
+        sum(case when item_name in
+        <foreach collection="rawItemNameGroup" item="itemName" index="index" open="(" separator="," close=")">
+            #{itemName}
+        </foreach>
+        then total_num else 0 end) as rawAllNumber
+        from sleuth_check_item_statistics
+        where delete_flag=0 and class_type=#{classType}
+        <if test="categoryUniqueCodeList != null and categoryUniqueCodeList.size() != 0">
+            and category_unique_code in
+            <foreach collection="categoryUniqueCodeList" item="item" index="index" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+
+        <if test="status!=3 and itemNameByGroup != null and itemNameByGroup.size() != 0">
+            and item_name in
+            <foreach collection="itemNameByGroup" item="itemName" index="index" open="(" separator="," close=")">
+                #{itemName}
+            </foreach>
+        </if>
+        <if test="status != null and status==3">
+            and item_name not in
+            <foreach collection="itemNameByGroup" item="itemName" index="index" open="(" separator="," close=")">
+                #{itemName}
+            </foreach>
+        </if>
+        <if test="sceneType != null">
+            and scene_type =#{sceneType}
+        </if>
+        <if test="enterpriseIds!=null and enterpriseIds.size()>0">
+            and enterprise_id in
+            <foreach collection="enterpriseIds" index="index" item="item" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        group by enterprise_id
+    </select>
+    <select id="queryMaxCreateTime" resultType="java.util.Date">
+        SELECT
+        max( create_time )
+        FROM
+        `sleuth_check_item_statistics`
+        WHERE
+        item_name = #{itemName}
+        AND enterprise_id = #{enterpriseId}
+        AND delete_flag = 0
+        <if test="batchNoList!=null">
+            AND batch_no in
+            <foreach collection="batchNoList" index="index" item="item" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        AND scene_type = #{sceneType}
+        AND class_type = #{classType}
+    </select>
+    <select id="queryDisposeStatusIsTow" resultType="java.lang.Integer">
+        SELECT
+        count(1)
+        FROM
+        `sleuth_check_item_statistics`
+        WHERE
+        item_name = #{itemName}
+        AND enterprise_id = #{enterpriseId}
+        AND delete_flag = 0
+        <if test="batchNoList!=null">
+            AND batch_no in
+            <foreach collection="batchNoList" index="index" item="item" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        AND scene_type = #{sceneType}
+        AND class_type = #{classType}
+        AND dispose_status = 1
+    </select>
+
+    <select id="queryScreenSearch" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.ScreenSearchBo">
+        select s.*,r.production_date ,r.goods_name, r.production_batch_id as batchId from
+        (
+        SELECT
+         a.enterprise_id,
+         a.enterprise_name,
+        a.batch_no,
+        a.goods_code,
+        a.class_type
+        from (
+        SELECT
+        enterprise_id,
+        enterprise_name,
+        batch_no,
+        item_name,
+        goods_code,
+        class_type,
+        SUM(total_num) as totalNum,
+        SUM(CASE
+        WHEN (dispose_status = 1 AND dispose_result_type >= 7) THEN total_num
+        else true_num end) as trueNum
+        FROM sleuth_check_item_statistics
+        WHERE scene_type = 0
+        and delete_flag = 0
+        and class_type = #{classType}
+        <if test="classType == 2">
+            and item_name  in ("不圆度检测","壁厚检测","平均外径检测","成品赋码","米重检测")
+        </if>
+        <if test="classType == 0">
+            and item_name in ("探测器报警动作值","探测器老化工序","联动功能监测")
+        </if>
+                 GROUP BY class_type,
+                          enterprise_id,
+                          batch_no,
+                          item_name
+                 HAVING trueNum / totalNum >= 0.6) a
+                group by a.enterprise_id, a.batch_no
+                HAVING
+                <if test="classType == 2">
+                count(1) >= 5
+                </if>
+                <if test="classType == 0">
+                count(1) >= 3
+                </if>
+            ) s left join brain_project_production_batch_rel r
+        on s.enterprise_id = r.enterprise_id and  s.batch_no = r.batch_no and s.goods_code = r.goods_code
+        where r.delete_flag = 0
+    </select>
+
+
+
+    <select id="selectByEntIdAndBatchNo" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.ScreenDetailBo">
+        SELECT
+        IF(item_name in('抗中毒性能抽检', '抗中毒性能实验'),'抗中毒实验',
+        IF (item_name in('抗乙酸干扰实验','抗乙酸干扰抽检'),'抗乙酸实验',
+        IF (item_name in( '抗乙醇干扰抽检','抗乙醇干扰实验'),'抗乙醇实验',item_name ))) AS itemName,
+            node_scope nodeScope,
+            sum(total_num) totalNum,
+            sum(true_num) trueNum,
+            sum(if(dispose_status =1 and dispose_result_type > 6,false_num,0)) handleTrueNum
+        FROM
+            sleuth_check_item_statistics
+        WHERE
+            enterprise_id = #{enterpriseId}
+          and batch_no = #{batchNo}
+          and class_type = #{classType}
+          and scene_type = 0
+          and delete_flag =0
+          and item_name in
+         <foreach collection="itemNames" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+         </foreach>
+        GROUP BY item_name,node_scope
+    </select>
+
+    <select id="queryDisposedStatisticsBatch" resultType="java.lang.String">
+        SELECT batch_no
+        FROM `sleuth_check_item_statistics`
+        WHERE
+        item_name = #{itemName}
+        AND scene_type = #{sceneType}
+        <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(batchNoList)">
+            AND batch_no in
+            <foreach collection="batchNoList" index="index" item="item" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        AND enterprise_id = #{enterpriseId}
+        AND delete_flag = 0
+        AND class_type = #{classType}
+        AND dispose_status = 2
+        GROUP BY batch_no
+    </select>
+
+    <select id="findBugDeCrease" resultType="cn.ygyg.quality.sleuth.core.domain.entity.SleuthCheckItemStatistics">
+        select * from sleuth_check_item_statistics
+        where false_num <![CDATA[ < ]]>  0 and delete_flag = 0 and dispose_status = 0
+    </select>
+</mapper>

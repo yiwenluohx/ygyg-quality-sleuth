@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.SleuthCheckProjectNodeSettingMapper">
+
+
+    <sql id="as_Base_Column">
+        s.project_node_setting_id,
+        s.project_id,
+        s.plan_id,
+        s.plan_node_id,
+        s.plan_node_setting_id,
+        s.node_level,
+        s.node_type,
+        s.check_node_type,
+        s.parent_node_id,
+        s.node_scope,
+        s.node_name,
+        s.rule_config,
+        s.delete_flag,
+        s.create_time,
+        s.update_time,
+        s.create_by_user_id,
+        s.create_by_enterprise_id,
+        s.update_by_user_id,
+        s.update_by_enterprise_id,
+        p.enterprise_id,
+        p.category_unique_code
+  </sql>
+    <update id="deleteByProjectId">
+        update sleuth_check_project_node_setting set delete_flag = 1 where project_id = #{projectId}
+    </update>
+
+
+    <select id="listByProjectIds" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column"/>
+        from
+        <include refid="Table_Name"/>
+        where project_id in
+        <foreach collection="projectIds" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        and delete_flag = 0 and (( node_level = 2 AND rule_config -> '$.selected' = 0 ) OR ( node_level != 2))
+    </select>
+
+    <select id="enterpriseIdListByProjectId"
+            resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.EnterpriseProjectNodeSetting">
+        select
+        <include refid="as_Base_Column"/>
+        from
+        sleuth_check_project_node_setting s left join sleuth_check_project p on s.project_id = p.project_id
+        where s.project_id = #{projectId}
+        and s.delete_flag = 0 and p.delete_flag =0
+    </select>
+
+
+    <select id="queryErrorInfoLM" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column"/>
+        from
+        <include refid="Table_Name"/>
+        where delete_flag=0 and rule_config like '%标定准确性监测%'
+    </select>
+
+    <select id="queryErrorInfoLN" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column"/>
+        from
+        <include refid="Table_Name"/>
+        where delete_flag=0 and rule_config like '%报警动作值高于标准%'
+    </select>
+
+
+    <update id="updateSelectedJson">
+        UPDATE sleuth_check_project_node_setting s SET s.rule_config = json_set(rule_config, '$.selected', 0) where
+        project_id = #{projectId} and node_level = 2 and  delete_flag = 0 and project_node_setting_id in
+        <foreach collection="selectedProjectNodeSettingIds" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </update>
+
+    <update id="updateSelectedJsonAll">
+        UPDATE sleuth_check_project_node_setting s SET s.rule_config = json_set(rule_config, '$.selected', 0) where
+        project_id = #{projectId} and node_level = 2 and  delete_flag = 0
+    </update>
+
+    <update id="updateNotSelectedJson">
+        UPDATE sleuth_check_project_node_setting s SET s.rule_config = json_set(rule_config, '$.selected', 1) where
+        project_id = #{projectId} and node_level = 2 and  delete_flag = 0
+        <if test="selectedProjectNodeSettingIds != null and selectedProjectNodeSettingIds.size() > 0">
+        and project_node_setting_id not in
+        <foreach collection="selectedProjectNodeSettingIds" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        </if>
+    </update>
+    <update id="updateConfigByPlanNodeSettingId">
+        update  <include refid="Table_Name"/> set rule_config = #{configJson} where delete_flag=0 and plan_node_setting_id = #{plnNodeSettingId}
+    </update>
+
+
+
+    <select id="selectNodeListByProjectIds" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column"/>
+        from
+        <include refid="Table_Name"/>
+        where project_id in
+        <foreach collection="projectIds" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        and delete_flag = 0
+    </select>
+
+</mapper>

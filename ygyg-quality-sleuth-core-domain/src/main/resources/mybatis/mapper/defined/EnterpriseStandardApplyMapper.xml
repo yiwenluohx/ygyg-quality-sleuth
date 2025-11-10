@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.EnterpriseStandardApplyMapper">
+    <select id="pageSearch"
+            resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.EnterpriseStandardApplyPageBo"
+            parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.EnterpriseStandardApplyPageCmd">
+        select
+        <include refid="Base_Column"/>
+        from
+        <include refid="Table_Name"/>
+        where delete_flag = ${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code}
+        <if test="applyName != null and applyName != ''">
+            and apply_name like concat('%', #{applyName}, '%')
+        </if>
+        <if test="applyCode != null and applyCode != ''">
+            and apply_code like concat('%', #{applyCode}, '%')
+        </if>
+        <if test="applyState != null">
+            and apply_state = #{applyState}
+        </if>
+        <if test="categoryUniqueCode != null and categoryUniqueCode != ''">
+            and category_unique_code = #{categoryUniqueCode}
+        </if>
+        <if test="startDate != null and endDate != null">
+            and create_time between #{startDate} and #{endDate}
+        </if>
+        <if test="eid != null">
+            and create_by_enterprise_id = #{eid}
+        </if>
+        order by
+        <if test="sortCreateTime==1">
+            create_time asc
+        </if>
+        <if test="sortCreateTime==0">
+            create_time desc
+        </if>
+    </select>
+
+    <select id="queryStandardApply" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.StandardApplyQueryBo"
+            parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.StandardApplyQueryCmd">
+        select esa.enterprise_standard_apply_id as applyId,
+               esa.apply_name                   as applyName,
+               esa.apply_code                   as applyCode,
+               esa.create_by_enterprise_id      as applyEid,
+               esa.category_unique_code         as categoryUniqueCode,
+               esa.apply_type                   as applyType,
+               esa.apply_state                  as state
+        from enterprise_standard_apply as esa
+                where esa.delete_flag = ${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code}
+        <if test="applyEid != null">
+            and esa.create_by_enterprise_id = #{applyEid}
+        </if>
+        <if test="categoryUniqueCode != null and categoryUniqueCode != ''">
+            and esa.category_unique_code = #{categoryUniqueCode}
+        </if>
+        <if test="applyName != null and applyName != ''">
+            and esa.apply_name like concat('%', #{applyName}, '%')
+        </if>
+        <if test="applyCode != null and applyCode != ''">
+            and esa.apply_code like concat('%', #{applyCode}, '%')
+        </if>
+        <if test="applyStartTime != null">
+            and esa.create_time &gt;= #{applyStartTime}
+        </if>
+        <if test="applyEndTime != null">
+            and esa.create_time &lt;= #{applyEndTime}
+        </if>
+        <if test="state != null and state > 0">
+            and esa.apply_state = #{state}
+        </if>
+        order by esa.create_time desc
+    </select>
+
+    <select id="applyEidList" resultType="long">
+        select
+            distinct create_by_enterprise_id
+        from
+        <include refid="Table_Name"/>
+        where
+            delete_flag = ${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code}
+    </select>
+</mapper>

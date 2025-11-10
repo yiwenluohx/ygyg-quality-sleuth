@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>cn.ygyg.quality.sleuth</groupId>
+		<artifactId>ygyg-quality-sleuth</artifactId>
+		<version>0.0.1-SNAPSHOT</version>
+		<relativePath>../pom.xml</relativePath>
+	</parent>
+	<artifactId>ygyg-quality-sleuth-integration</artifactId>
+
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-context</artifactId>
+		</dependency>
+<!--		<dependency>-->
+<!--			<groupId>cn.ygyg.framework</groupId>-->
+<!--			<artifactId>ygyg-framework-http</artifactId>-->
+<!--		</dependency>-->
+		<dependency>
+			<groupId>cn.ygyg.quality.sleuth</groupId>
+			<artifactId>ygyg-quality-sleuth-common</artifactId>
+		</dependency>
+		<!-- Spring Cloud OpenFeign的Starter的依赖 -->
+		<dependency>
+			<groupId>cn.ygyg.qualityframework</groupId>
+			<artifactId>ygyg-quality-framework-openfeign</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>com.dtflys.forest</groupId>
+			<artifactId>forest-spring-boot-starter</artifactId>
+		</dependency>
+	</dependencies>
+</project>

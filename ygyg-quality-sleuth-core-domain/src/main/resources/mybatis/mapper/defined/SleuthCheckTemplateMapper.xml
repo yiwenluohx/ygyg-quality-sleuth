@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.SleuthCheckTemplateMapper">
+    <select id="queryTempWithPage" parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.IndustryTemplateQueryCmd"
+            resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.IndustryTemplateQueryBo">
+        select sct.template_id    as templateId,
+               sct.template_name  as templateName,
+               sct.biz_tag_code   as industryCode,
+               sct.biz_tag_name   as industryName,
+               sct.class_tag_code as classCode,
+               sct.class_tag_name as className,
+               (select count(*) from sleuth_check_plan as scp where scp.template_id=sct.template_id and scp.state !=${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code})  as quoteNum,
+               (
+                       select count(*)
+                       from sleuth_check_template_node as sctn
+                       where sctn.delete_flag = ${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code}
+                         and sctn.template_id = sct.template_id
+                         and sctn.node_level = 0
+                       )          as sceneNum,
+               (
+                       select count(*)
+                       from sleuth_check_template_node as sctn
+                       where sctn.delete_flag = ${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code}
+                         and sctn.template_id = sct.template_id
+                         and sctn.node_level = 1
+                       )          as moduleNum,
+               sct.state,
+               sct.create_time    as createTime
+        from sleuth_check_template as sct
+        <if test="categoryUniqueCode != null and categoryUniqueCode != ''">
+                     left join sleuth_check_template_category_rel as sctcr
+                on sctcr.template_id = sct.template_id and sctcr.delete_flag = ${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code}
+        </if>
+        where sct.delete_flag = ${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code}
+        <if test="templateName != null and templateName != ''">
+            and sct.template_name like concat('%$', #{templateName}, '%') ESCAPE '$'
+        </if>
+        <if test="categoryUniqueCode != null and categoryUniqueCode != ''">
+            and sctcr.category_unique_code = #{categoryUniqueCode}
+        </if>
+        <if test="industryLabel != null and industryLabel != ''">
+            and sct.biz_tag_code = #{industryLabel}
+        </if>
+        <if test="classLabel != null and classLabel != ''">
+            and sct.class_tag_code = #{classLabel}
+        </if>
+        <if test="state != null and state >= 0">
+            and sct.state = #{state}
+        </if>
+        order by sct.create_time desc
+    </select>
+</mapper>

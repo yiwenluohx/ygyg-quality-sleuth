@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.SleuthCheckPlanNodeMapper">
+    <select id="queryNodeByLevelAndType" resultMap="BaseResultMap">
+        select cpn.*
+        from sleuth_check_plan_node as cpn
+        left join sleuth_check_plan_node as cpn1
+        on cpn.plan_node_id = cpn1.parent_node_id and
+        cpn1.node_level = ${@cn.ygyg.quality.sleuth.common.enums.PlanNodeLevelEnum@LEVEL_1.level} and
+        cpn1.delete_flag = ${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code}
+        left join sleuth_check_plan_node as cpn2
+        on cpn1.plan_node_id = cpn2.parent_node_id and
+        cpn2.node_level = ${@cn.ygyg.quality.sleuth.common.enums.PlanNodeLevelEnum@LEVEL_2.level} and
+        cpn2.delete_flag = ${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code}
+        where cpn.plan_id = #{planId}
+        and cpn.delete_flag = ${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code}
+        and cpn.node_level = #{level}
+        <if test="nodeType != -99">
+            and cpn.node_type = #{nodeType}
+        </if>
+        and exists(
+        select plan_node_setting_id
+        from sleuth_check_plan_node_setting as pns
+        where pns.plan_node_id = cpn2.plan_node_id
+        and JSON_SEARCH(pns.rule_config, 'all', 'SC%')
+        )
+        AND EXISTS (
+        SELECT
+        plan_node_setting_id
+        FROM
+        sleuth_check_plan_node_setting AS pns
+        WHERE
+        pns.plan_node_id = cpn1.plan_node_id
+        AND JSON_SEARCH( pns.rule_config, 'all', 'YGS' )
+        )
+        group by cpn.plan_node_id
+    </select>
+
+    <update id="removeByPlanId">
+        update sleuth_check_plan_node set delete_flag =1
+        where plan_id =#{planId}
+    </update>
+</mapper>

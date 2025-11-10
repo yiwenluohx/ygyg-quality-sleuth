@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.EnterpriseStandardApplyOptMapper">
+
+  <!-- 通用查询映射结果 -->
+  <resultMap id="BaseResultMap" type="cn.ygyg.quality.sleuth.core.domain.entity.EnterpriseStandardApplyOpt">
+        <id column="opt_id" property="optId"/>
+        <result column="opt_type" property="optType"/>
+        <result column="opt_content" property="optContent"/>
+        <result column="enterprise_standard_apply_id" property="enterpriseStandardApplyId"/>
+        <result column="delete_flag" property="deleteFlag"/>
+        <result column="create_by_user_id" property="createByUserId"/>
+        <result column="create_by_enterprise_id" property="createByEnterpriseId"/>
+        <result column="create_time" property="createTime"/>
+  </resultMap>
+
+  <sql id="Table_Name">
+    enterprise_standard_apply_opt
+  </sql>
+
+  <sql id="Base_Column">
+        opt_id,
+        opt_type,
+        opt_content,
+        enterprise_standard_apply_id,
+        delete_flag,
+        create_by_user_id,
+        create_by_enterprise_id,
+        create_time
+  </sql>
+
+  <sql id="Base_Where">
+    <trim suffixOverrides="AND">
+        <if test="optId != null">
+           opt_id=#{optId}
+           AND
+        </if>
+        <if test="optType != null">
+           opt_type=#{optType}
+           AND
+        </if>
+        <if test="optContent != null">
+           opt_content=#{optContent}
+           AND
+        </if>
+        <if test="enterpriseStandardApplyId != null">
+           enterprise_standard_apply_id=#{enterpriseStandardApplyId}
+           AND
+        </if>
+        <if test="deleteFlag != null">
+           delete_flag=#{deleteFlag}
+           AND
+        </if>
+        <if test="createByUserId != null">
+           create_by_user_id=#{createByUserId}
+           AND
+        </if>
+        <if test="createByEnterpriseId != null">
+           create_by_enterprise_id=#{createByEnterpriseId}
+           AND
+        </if>
+        <if test="createTime != null">
+           create_time <![CDATA[ >= ]]> #{createTime}
+        </if>
+    </trim>
+  </sql>
+
+  <sql id="Base_Select">
+    select
+    <include refid="Base_Column"/>
+    from
+    <include refid="Table_Name"/>
+    <where>
+      <include refid="Base_Where"/>
+    </where>
+  </sql>
+
+  <!-- 单条插入 -->
+  <insert id="insert" parameterType="cn.ygyg.quality.sleuth.core.domain.entity.EnterpriseStandardApplyOpt" useGeneratedKeys="true" keyProperty="optId">
+    insert into
+    <include refid="Table_Name"/>
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+        <if test="optId != null">
+          opt_id,
+        </if>
+        <if test="optType != null">
+          opt_type,
+        </if>
+        <if test="optContent != null">
+          opt_content,
+        </if>
+        <if test="enterpriseStandardApplyId != null">
+          enterprise_standard_apply_id,
+        </if>
+        <if test="deleteFlag != null">
+          delete_flag,
+        </if>
+        <if test="createByUserId != null">
+          create_by_user_id,
+        </if>
+        <if test="createByEnterpriseId != null">
+          create_by_enterprise_id,
+        </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+        <if test="optId != null">
+          #{optId},
+        </if>
+        <if test="optType != null">
+          #{optType},
+        </if>
+        <if test="optContent != null">
+          #{optContent},
+        </if>
+        <if test="enterpriseStandardApplyId != null">
+          #{enterpriseStandardApplyId},
+        </if>
+        <if test="deleteFlag != null">
+          #{deleteFlag},
+        </if>
+        <if test="createByUserId != null">
+          #{createByUserId},
+        </if>
+        <if test="createByEnterpriseId != null">
+          #{createByEnterpriseId},
+        </if>
+    </trim>
+  </insert>
+
+  <!-- 批量插入 -->
+  <insert id="insertList" parameterType="java.util.List">
+    insert into
+    <include refid="Table_Name"/>
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+        opt_id,
+        opt_type,
+        opt_content,
+        enterprise_standard_apply_id,
+        delete_flag,
+        create_by_user_id,
+        create_by_enterprise_id,
+    </trim>
+    values
+    <foreach collection="list" item="item" separator=",">
+      <trim prefix="(" suffix=")" suffixOverrides=",">
+        #{item.optId},
+        #{item.optType},
+        #{item.optContent},
+        #{item.enterpriseStandardApplyId},
+        #{item.deleteFlag},
+        #{item.createByUserId},
+        #{item.createByEnterpriseId},
+      </trim>
+    </foreach>
+  </insert>
+
+  <!-- 根据主键更新 -->
+  <update id="update" parameterType="cn.ygyg.quality.sleuth.core.domain.entity.EnterpriseStandardApplyOpt">
+    update
+    <include refid="Table_Name"/>
+    <set>
+          <if test="optType != null">
+            opt_type=#{optType},
+          </if>
+          <if test="optContent != null">
+            opt_content=#{optContent},
+          </if>
+          <if test="enterpriseStandardApplyId != null">
+            enterprise_standard_apply_id=#{enterpriseStandardApplyId},
+          </if>
+          <if test="deleteFlag != null">
+            delete_flag=#{deleteFlag},
+          </if>
+          <if test="createByUserId != null">
+            create_by_user_id=#{createByUserId},
+          </if>
+          <if test="createByEnterpriseId != null">
+            create_by_enterprise_id=#{createByEnterpriseId},
+          </if>
+    </set>
+    where
+        opt_id=#{optId}
+  </update>
+
+  <!-- 根据主键批量更新 -->
+  <update id="updateList" parameterType="java.util.List">
+    <foreach collection="list" item="item" separator=";">
+      update
+      <include refid="Table_Name"/>
+      <set>
+            <if test="item.optType != null">
+              opt_type=#{item.optType},
+            </if>
+            <if test="item.optContent != null">
+              opt_content=#{item.optContent},
+            </if>
+            <if test="item.enterpriseStandardApplyId != null">
+              enterprise_standard_apply_id=#{item.enterpriseStandardApplyId},
+            </if>
+            <if test="item.deleteFlag != null">
+              delete_flag=#{item.deleteFlag},
+            </if>
+            <if test="item.createByUserId != null">
+              create_by_user_id=#{item.createByUserId},
+            </if>
+            <if test="item.createByEnterpriseId != null">
+              create_by_enterprise_id=#{item.createByEnterpriseId},
+            </if>
+      </set>
+      where
+          opt_id=#{item.optId}
+    </foreach>
+  </update>
+
+  <!--
+  <delete id="delete" parameterType="cn.ygyg.quality.sleuth.core.domain.entity.EnterpriseStandardApplyOpt">
+      delete from
+      <include refid="Table_Name"/>
+      <where>
+          opt_id=#{optId}
+      </where>
+  </delete>
+
+  <delete id="deleteList" parameterType="java.util.List">
+      delete from
+      <include refid="Table_Name"/>
+      where opt_id in
+      <foreach collection="list" item="item" index="index" open="(" separator="," close=")">
+          #{item.optId}
+      </foreach>
+  </delete>
+  -->
+
+  <!-- 查询单表符合条件总条数 -->
+  <select id="count" parameterType="cn.ygyg.quality.sleuth.core.domain.entity.EnterpriseStandardApplyOpt" resultType="int">
+      select count(1) from
+      <include refid="Table_Name"/>
+      <where>
+          <include refid="Base_Where"/>
+      </where>
+  </select>
+
+  <!-- 查询符合条件的一条记录 -->
+  <select id="selectOne" parameterType="cn.ygyg.quality.sleuth.core.domain.entity.EnterpriseStandardApplyOpt" resultMap="BaseResultMap">
+      <include refid="Base_Select"/>
+      limit 1
+  </select>
+
+  <!-- 查询符合条件的记录 -->
+  <select id="selectList" parameterType="cn.ygyg.quality.sleuth.core.domain.entity.EnterpriseStandardApplyOpt" resultMap="BaseResultMap">
+      <include refid="Base_Select"/>
+  </select>
+
+  <select id="selectListByIds" parameterType="java.util.List" resultMap="BaseResultMap">
+      select
+      <include refid="Base_Column"/>
+      from
+      <include refid="Table_Name"/>
+      where opt_id in
+      <foreach collection="list" item="item" index="index" open="(" separator="," close=")">
+          #{item}
+      </foreach>
+  </select>
+
+</mapper>

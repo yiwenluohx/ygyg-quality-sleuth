@@ -1,0 +1,36 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: ygyg-quality-sleuth
+  servlet:
+    multipart:
+      maxFileSize: 5MB
+  cloud:
+    nacos:
+      discovery:
+        group: DEFAULT_GROUP
+        server-addr: nacos.ygyg.fat:80
+        register-enabled: false
+
+swagger:
+  cantact:
+    name: J·K
+
+app:
+  id: ygyg-quality-sleuth
+
+apollo:
+  bootstrap:
+    enabled: true
+    namespaces: ygyg.public.common,ygyg.public.dubbo-nacos,ygyg.public.db,ygyg.public.jedis,ygyg.public.redisson,application,ygyg.public.metrics,ygyg.public.timer,ygyg.public.metrics,ygyg.quality.sleuth.kafka,ygyg.public.mq.producer,ygyg.public.mq.consumer
+  meta: http://rdfa-cfg-config.fat.ennewi.cn
+  env: FAT
+
+tenant:
+  id: 1385072775085289473
+
+mybatis:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl

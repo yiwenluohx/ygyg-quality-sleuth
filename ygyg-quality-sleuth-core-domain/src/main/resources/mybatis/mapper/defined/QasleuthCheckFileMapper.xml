@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.QasleuthCheckFileMapper">
+
+    <select id="selectCheckFileList" parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.CheckFileCmd"
+            resultMap="BaseResultMap">
+        select qf.check_file_id,
+        qf.file_no,
+        qf.file_name,
+        qf.file_level_unit,
+        qf.file_level_name,
+        qf.publish_unit,
+        qf.publish_date,
+        qf.execute_date,
+        qf.invalid_date,
+        qf.attachment,
+        qf.remark,
+        qf.delete_flag,
+        qf.create_by_user_id,
+        qf.create_by_enterprise_id,
+        qf.create_time,
+        qf.update_by_user_id,
+        qf.update_by_enterprise_id,
+        qf.update_time
+        from
+        qasleuth_check_file qf
+        <where>
+            qf.delete_flag = 0
+            <if test="fileName != null and fileName != ''">
+                AND qf.file_name like concat('%$',#{fileName},'%') ESCAPE '$'
+            </if>
+            <if test="beginCtime != null">
+                AND qf.create_time &gt;= #{beginCtime}
+            </if>
+            <if test="endCtime != null ">
+                AND qf.create_time &lt;= #{endCtime}
+            </if>
+            <if test="state != null ">
+                <if test="'0'.toString() == state">
+                    and qf.invalid_date &lt;= now()
+                </if>
+                <if test="'1'.toString() == state">
+                    and (qf.invalid_date >= now() or qf.invalid_date is null)
+                </if>
+            </if>
+            order by qf.create_time desc
+        </where>
+    </select>
+
+    <select id="getFileCountByCategory"
+            parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.CheckFileCatetoryCmd"
+            resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.CheckFileCatetorySearchResultBo">
+        SELECT
+        category_unique_code categoryUniqueCode,
+        COUNT(check_file_id) checkFileAmount,
+        MAX(create_time) maxdate
+        from qasleuth_check_file_category
+        <where>
+            delete_flag = 0
+            <if test="categoryUniqueCode != null and categoryUniqueCode != ''">
+                and category_unique_code=#{categoryUniqueCode}
+            </if>
+        </where>
+        group by categoryUniqueCode
+        order by maxdate desc
+    </select>
+
+    <select id="selectCategoryfileList"
+            parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.CheckFileStandardCmd"
+            resultType="cn.ygyg.quality.sleuth.core.domain.entity.QasleuthCheckFile">
+        select
+        qf.check_file_id,
+        fqc.category_unique_code,
+        qf.file_no,
+        qf.file_name,
+        qf.file_level_unit,
+        qf.file_level_name,
+        qf.publish_unit,
+        qf.publish_date,
+        qf.execute_date,
+        qf.invalid_date,
+        qf.remark,
+        qf.delete_flag,
+        qf.create_by_user_id,
+        qf.create_by_enterprise_id,
+        qf.create_time,
+        qf.update_by_user_id,
+        qf.update_by_enterprise_id,
+        qf.update_time
+        from
+        qasleuth_check_file qf left join qasleuth_check_file_category fqc on qf.check_file_id = fqc.check_file_id
+        <where>
+            qf.delete_flag = 0 and fqc.delete_flag = 0
+            <if test="categoryUniqueCode !=null and categoryUniqueCode !=0">
+                and fqc.category_unique_code=#{categoryUniqueCode}
+            </if>
+            <if test="fileNameNo != null and fileNameNo != ''">
+                and (qf.file_name like concat('%$',#{fileNameNo},'%') ESCAPE '$'
+                or qf.file_no like concat('%$',#{fileNameNo},'%') ESCAPE '$')
+            </if>
+            <if test="beginCtime != null">
+                AND qf.publish_date &gt;= #{beginCtime}
+            </if>
+            <if test="endCtime != null">
+                AND qf.publish_date &lt;= #{endCtime}
+            </if>
+            <if test="fileLevelUnit != null and fileLevelUnit != ''">
+                AND qf.file_level_unit=#{fileLevelUnit}
+            </if>
+            <if test="'0'.toString() == state">
+                AND qf.invalid_date &lt;= now()
+            </if>
+            <if test="'1'.toString() == state">
+                AND (qf.invalid_date >= now() or qf.invalid_date is null)
+            </if>
+        </where>
+        order by qf.publish_date desc
+    </select>
+    <select id="selectValidList" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column"/>
+        from
+        <include refid="Table_Name"/>
+        where delete_flag=0 and publish_date &lt;= now()
+        AND (invalid_date  &gt;=  now() or invalid_date IS NULL)
+        and check_file_id in
+        <foreach collection="fileIds" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
+
+    <select id="findFileList" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column"/>
+        from
+        <include refid="Table_Name"/>
+        where delete_flag=0
+        and check_file_id in
+        <foreach collection="fileIds" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
+
+    <select id="categoryFileSearch" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.CategoryFileBo"
+            parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.CategoryFileSearchCmd">
+        select f.check_file_id as checkFileId,f.file_no as fileNo,f.file_name as fileName,f.file_level_unit as
+        fileLevelUnit,f.file_level_name as fileLevelName
+        from  qasleuth_check_file f
+        where  f.delete_flag=0 and f.publish_date &lt;= now()
+            AND (f.invalid_date &gt;= now() or f.invalid_date IS NULL)
+        <if test="fileName != null and fileName != ''">
+            AND f.file_name like concat('%$',#{fileName},'%') ESCAPE '$'
+        </if>
+        <if test="fileNo != null and fileNo != ''">
+            AND f.file_no like concat('%$',#{fileNo},'%') ESCAPE '$'
+        </if>
+        <if test="fileIds != null and fileIds.size() != 0">
+            and f.check_file_id not in
+            <foreach collection="fileIds" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        order by f.create_time desc
+    </select>
+
+    <select id="selectStaleDatedList" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column"/>
+        from
+        <include refid="Table_Name"/>
+        where delete_flag=0
+        AND invalid_date &lt;= now()
+        and check_file_id in
+        <foreach collection="fileIds" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
+    <select id="fileSearchByCategory" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.CategoryFileBo"
+            parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.CategoryFileSearchCmd">
+
+        select f.check_file_id as checkFileId,f.file_no as fileNo,f.file_name as fileName,f.file_level_unit as
+            fileLevelUnit,f.file_level_name as fileLevelName
+        from qasleuth_check_file_category q
+        LEFT JOIN qasleuth_check_file f ON q.check_file_id=f.check_file_id
+        where  f.delete_flag=0 and q.delete_flag=0 and f.publish_date &lt;= now()
+          AND (f.invalid_date &gt;=  now() or f.invalid_date IS NULL)
+          and q.category_unique_code=#{categoryUniqueCode}
+    </select>
+</mapper>

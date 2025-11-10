@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.QasleuthCheckFileCategoryMapper">
+
+    <select id="countCategoryByFileIds" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.FileCategoryCountBo">
+        select check_file_id as fileId,count(1) as fileCategoryCount
+        from
+        <include refid="Table_Name"/>
+        where delete_flag =0
+        and check_file_id in
+        <foreach collection="fileIds" item = "item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        group by check_file_id
+    </select>
+
+    <update id="updateForDeleted">
+        update
+        <include refid="Table_Name"/>
+        set delete_flag = 1
+        where check_file_id = #{fileId}
+        <if test="categoryUniqueCodes != null and categoryUniqueCodes.size() > 0">
+            and category_unique_code in
+            <foreach collection="categoryUniqueCodes" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+    </update>
+
+    <update id="updateForDeletedWithOutCategoryId">
+        update
+        <include refid="Table_Name"/>
+        set delete_flag = 1
+        where check_file_id = #{fileId}
+        and category_unique_code not in
+        <foreach collection="categoryUniqueCodes" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </update>
+
+    <select id="selectByFileIdAndCategoryIds" resultMap="BaseResultMap">
+        select <include refid="Base_Column"/>
+        from <include refid="Table_Name"/>
+        where delete_flag = 0
+        and check_file_id = #{fileId}
+        and category_unique_code in
+        <foreach collection="categoryUniqueCodes" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </select>
+
+    <insert id="saveOrUpdateList">
+        insert into
+        <include refid="Table_Name"/>
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            file_category_id,
+            check_file_id,
+            category_unique_code,
+            delete_flag,
+            create_by_user_id,
+            create_by_enterprise_id,
+            update_by_user_id,
+            update_by_enterprise_id,
+        </trim>
+        values
+        <foreach collection="fileCategories" item="item" separator=",">
+            <trim prefix="(" suffix=")" suffixOverrides=",">
+                #{item.fileCategoryId},
+                #{item.checkFileId},
+                #{item.categoryUniqueCode},
+                #{item.deleteFlag},
+                #{item.createByUserId},
+                #{item.createByEnterpriseId},
+                #{item.updateByUserId},
+                #{item.updateByEnterpriseId},
+            </trim>
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+        file_category_id = VALUES(file_category_id),
+        check_file_id  = VALUES(check_file_id),
+        category_unique_code  = VALUES(category_unique_code),
+        delete_flag  = VALUES(delete_flag),
+        create_by_user_id  = VALUES(create_by_user_id),
+        create_by_enterprise_id = VALUES(create_by_enterprise_id),
+        update_by_user_id  = VALUES(update_by_user_id),
+        update_by_enterprise_id  = VALUES(update_by_enterprise_id);
+    </insert>
+
+    <select id="selectStandardFileQuery" resultMap="BaseResultMap">
+        select <include refid="Base_Column"/>
+        from <include refid="Table_Name"/>
+            where (category_unique_code =#{categoryUniqueCode} or category_unique_code ='') and delete_flag=0
+    </select>
+</mapper>

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.SleuthCheckFileStandardItemMapper">
+
+
+  <select id="selectListByFileIds" parameterType="java.util.List" resultMap="BaseResultMap">
+      select
+      <include refid="Base_Column"/>
+      from
+      <include refid="Table_Name"/>
+      where delete_flag =0 and check_file_id in
+      <foreach collection="list" item="item" index="index" open="(" separator="," close=")">
+          #{item}
+      </foreach>
+  </select>
+
+  <select id="queryItemListByFileId" parameterType="cn.ygyg.quality.sleuth.core.domain.entity.SleuthCheckFileStandardItem" resultMap="BaseResultMap">
+    select
+        <include refid="Base_Column"/>
+    from
+        <include refid="Table_Name"/>
+    <where>
+        <trim suffixOverrides="AND">
+            <if test="fileStandardItemId != null">
+                file_standard_item_id=#{fileStandardItemId}
+                AND
+            </if>
+            <if test="checkFileId != null">
+                check_file_id=#{checkFileId}
+                AND
+            </if>
+            <if test="itemName != null">
+                item_name like concat('%', #{itemName}, '%')
+                AND
+            </if>
+            <if test="standardClassify != null">
+                standard_classify=#{standardClassify}
+                AND
+            </if>
+            <if test="targetObjectType != null">
+                target_object_type=#{targetObjectType}
+                AND
+            </if>
+            <if test="checkContentType != null">
+                check_content_type=#{checkContentType}
+                AND
+            </if>
+            <if test="deleteFlag != null">
+                delete_flag=#{deleteFlag}
+                AND
+            </if>
+            <if test="itemGroup != null">
+                item_group=#{itemGroup}
+                AND
+            </if>
+        </trim>
+    </where>
+
+  </select>
+
+    <select id="fileItemGroupQuery" resultType="java.lang.String" parameterType="java.lang.Long">
+        select DISTINCT item_group
+        from sleuth_check_file_standard_item
+        where delete_flag=0 and check_file_id=#{checkFileId} and item_group!=''
+    </select>
+
+
+
+    <select id="selectItemListExport" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.excel.StandardItemListBo">
+        select item.item_name itemName,item.item_group itemGroup,item.standard_classify
+        standardClassify,item.target_object_type targetObjectType,
+        item.check_content_type checkContentType,
+        setting.standard_type standardType,setting.compute_type computeType,setting.standard_item_detail
+        standardItemDetail
+        from sleuth_check_file_standard_item item join sleuth_file_standard_item_setting setting
+        on item.file_standard_item_id = setting.file_standard_item_id
+        where item.delete_flag=0 and setting.delete_flag=0
+        and setting.compute_type <![CDATA[ <> ]]> 2
+        and item.check_file_id = #{checkFileId}
+        <if test="itemName != null and itemName != ''">
+            AND item.item_name like concat('%', #{itemName}, '%')
+        </if>
+        <if test="standardClassify != null and standardClassify !=''">
+            AND item.standard_classify=#{standardClassify}
+        </if>
+        <if test="targetObjectType != null and targetObjectType != ''">
+            AND item.target_object_type=#{targetObjectType}
+        </if>
+        <if test="checkContentType != null and checkContentType!= ''">
+            AND item.check_content_type=#{checkContentType}
+        </if>
+        <if test="itemGroup != null and itemGroup != '' ">
+            AND item.item_group=#{itemGroup}
+        </if>
+    </select>
+
+</mapper>

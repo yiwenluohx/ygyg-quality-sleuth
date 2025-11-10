@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.SleuthCheckProjectMapper">
+
+  <select id="checkProjectSearch" parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.CheckProjectCmd" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.CheckProjectBo">
+      select a.project_id as projectId,a.project_unique_code as projectUniqueCode,a.category_unique_code as categoryUniqueCode,a.project_name as projectName,
+      a.publish_time as publishTime,a.data_version as dataVersion,a.state as state,a.create_time as createTime,
+      a.enterprise_id as enterpriseId, a.achieve_party as achieveParty,
+      CASE WHEN b.auth_status IS NULL THEN 0 ELSE b.auth_status END  as authStatus
+      from  sleuth_check_project a
+      LEFT JOIN sleuth_check_project_authorization b on a.enterprise_id=b.enterprise_id  and  b.delete_flag=0
+      where a.delete_flag=0 and a.latest_flag=1
+      <if test="projectName != null and projectName != ''">
+          AND a.project_name like concat('%$',#{projectName},'%') ESCAPE '$'
+      </if>
+      <if test="startTime != null and startTime != ''">
+          AND a.create_time &gt;= #{startTime}
+      </if>
+      <if test="endTime != null and endTime != ''">
+          AND a.create_time &lt;= #{endTime}
+      </if>
+      <if test="state != null ">
+          AND a.state = #{state}
+      </if>
+      <if test="state == null">
+          and a.state in (0,1)
+      </if>
+      <if test="categoryUniqueCode != null and categoryUniqueCode != ''">
+          AND a.category_unique_code = #{categoryUniqueCode}
+      </if>
+      <if test="eid != null">
+          AND a.enterprise_id = #{eid}
+      </if>
+      <if test="authStatus != null and authStatus==0">
+          AND (b.auth_status IS NULL or b.auth_status=0) AND a.achieve_party !=1
+      </if>
+      <if test="authStatus != null and authStatus==1">
+          AND (b.auth_status=1 or a.achieve_party=1)
+      </if>
+      <if test="type == 1">
+          AND a.achieve_party = 0
+      </if>
+      order by a.create_time desc
+  </select>
+
+    <update id="lockIncr">
+        update
+        <include refid="Table_Name"/>
+        set global_lock = global_lock+1
+        where
+        delete_flag = 0
+        and project_id =#{id}
+        and global_lock = #{oldLock}
+    </update>
+
+    <select id="querySupplierObjectCount" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.ProjectPlanBo">
+        select a.plan_unique_code as planUniqueCode,
+        count(DISTINCT enterprise_id) as supplierCount
+        from sleuth_check_project  a where a.delete_flag=0 and a.state!=0 and a.plan_unique_code in
+        <foreach collection="planCodes" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        GROUP BY plan_unique_code
+    </select>
+
+
+    <select id="selectByStates" resultType="long">
+        select distinct enterprise_id
+        from sleuth_check_project
+        where delete_flag =0 and
+              state in
+        <foreach collection="list" index="index" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        <if test="categoryUniqueCode!=null and categoryUniqueCode !=''">
+            and category_unique_code = #{categoryUniqueCode}
+        </if>
+    </select>
+
+
+
+    <select id="selectByStatesAndEntId" resultMap="BaseResultMap">
+        select <include refid="Base_Column"/>
+        from sleuth_check_project
+        where delete_flag =0 and
+        state in
+        <foreach collection="list" index="index" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        <if test="enterpriseId!=null and enterpriseId > 0l">
+            and enterprise_id = #{enterpriseId}
+        </if>
+    </select>
+
+    <select id="findMaxUpdateValidProject" resultMap="BaseResultMap">
+        select <include refid="Base_Column"/>
+        from sleuth_check_project
+        where delete_flag =0 and state = 1 and category_unique_code = #{categoryUniqueCode} and achieve_party = #{achieveParty}
+        <if test="enterpriseId!=null and enterpriseId > 0l">
+        and enterprise_id = #{enterpriseId}
+        </if>
+        order by update_time desc limit 1
+
+    </select>
+
+
+
+
+    <select id="findTemp" resultMap="BaseResultMap">
+        select <include refid="Base_Column"/>
+        from sleuth_check_project
+        where delete_flag =0 and state = 0 and project_unique_code =#{projectUniqueCode}
+
+    </select>
+
+
+    <select id="pageQuery" resultMap="BaseResultMap">
+        select project.* from sleuth_check_project project inner join (
+        select enterprise_id enterpriseId ,max(publish_time) publishTime
+        from sleuth_check_project
+        where delete_flag = 0
+        and plan_unique_code =#{planUniqueCode}
+        and category_unique_code = #{categoryUniqueCode}
+        and latest_flag = 1
+        and achieve_party =0
+        and state in
+        <foreach collection="stateList" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        GROUP BY enterprise_id
+        ) sub on project.publish_time = sub.publishTime and project.enterprise_id = sub.enterpriseId
+        where project.delete_flag = 0
+        and project.plan_unique_code =#{planUniqueCode}
+        and project.category_unique_code = #{categoryUniqueCode}
+        and project.latest_flag = 1
+        and project.achieve_party =0
+        order by create_time desc
+    </select>
+
+
+    <select id="selectByUniqueCodes" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column"/>
+        from sleuth_check_project
+        where delete_flag = 0
+        and latest_flag = 1
+        and project_unique_code in
+        <foreach collection="list" index="index" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </select>
+
+
+
+    <select id ="selectByParam" resultMap="BaseResultMap">
+        select <include refid="Base_Column"/>
+        from <include refid="Table_Name"/>
+        where delete_flag = 0
+        and latest_flag = 1
+        and plan_id = #{planId}
+        and category_unique_code = #{categoryUniqueCode}
+        and state in
+        <foreach collection="stateLists" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and enterprise_id in
+        <foreach collection="enterpriseIds" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </select>
+
+
+    <update id="updateForDeletedByProjectIds">
+        update sleuth_check_project project
+        left join sleuth_check_project_iot_node iot on project.project_id = iot.project_id
+        left join sleuth_check_project_item_rule rule on project.project_id = rule.project_id
+        left join sleuth_check_project_node_setting setting on project.project_id = setting.project_id
+        set project.delete_flag =1, iot.delete_flag = 1, rule.delete_flag =1, setting.delete_flag =1
+        where project.project_id in
+        <foreach collection="list" item="item" open="(" close=")" index="index" separator=",">
+            #{item}
+        </foreach>
+    </update>
+
+    <select id="querySupplierObject" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.ProjectPlanBo">
+        select a.plan_unique_code as planUniqueCode,
+        count(DISTINCT enterprise_id) as supplierCount
+        from sleuth_check_project  a where a.delete_flag=0 and a.state!=0 and achieve_party=#{achieveParty}  and a.plan_unique_code in
+        <foreach collection="planUniqueCodes" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        GROUP BY plan_unique_code
+    </select>
+
+</mapper>

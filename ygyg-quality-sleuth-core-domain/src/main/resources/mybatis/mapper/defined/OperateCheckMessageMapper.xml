@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.OperateCheckMessageMapper">
+
+    <update id="deleteMessageByUuid">
+        update operate_check_message set  delete_flag= 1  where uuid = #{uuid} and delete_flag = 0
+    </update>
+
+
+    <insert id="insertListHasTime" parameterType="java.util.List">
+        insert into
+        <include refid="Table_Name"/>
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            check_message_id,
+            category_unique_code,
+            enterprise_id,
+            msg_enterprise_id,
+            uuid,
+            company_name,
+            check_key_value,
+            check_key_type,
+            success_flag,
+            job_count,
+            message,
+            error_msg,
+            delete_flag,
+            create_by_user_id,
+            create_by_enterprise_id,
+            update_by_user_id,
+            update_by_enterprise_id,
+            create_time,
+            update_time,
+        </trim>
+        values
+        <foreach collection="list" item="item" separator=",">
+            <trim prefix="(" suffix=")" suffixOverrides=",">
+                #{item.checkMessageId},
+                #{item.categoryUniqueCode},
+                #{item.enterpriseId},
+                #{item.msgEnterpriseId},
+                #{item.uuid},
+                #{item.companyName},
+                #{item.checkKeyValue},
+                #{item.checkKeyType},
+                #{item.successFlag},
+                #{item.jobCount},
+                #{item.message},
+                #{item.errorMsg},
+                #{item.deleteFlag},
+                #{item.createByUserId},
+                #{item.createByEnterpriseId},
+                #{item.updateByUserId},
+                #{item.updateByEnterpriseId},
+                #{item.createTime},
+                #{item.updateTime},
+            </trim>
+        </foreach>
+    </insert>
+
+
+</mapper>

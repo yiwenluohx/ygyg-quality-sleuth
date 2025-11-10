@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.EnterpriseEquipmentMapper">
+
+    <select id="queryEquipmentList" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.EnterpriseListBo"
+            parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.EquipmentListCmd">
+        SELECT
+        enterprise_id as enterpriseId,
+        enterprise_name as enterpriseName,
+        count(1) as equipmentCount
+        FROM
+        `enterprise_equipment`
+        <where>
+
+            <trim suffixOverrides="AND">
+                delete_flag = 0 AND
+                <if test="enterpriseName != null">
+                    enterprise_name like concat('%', #{enterpriseName}, '%')
+                    AND
+                </if>
+                <if test="equipmentCode != null">
+                    equipment_code like concat('%', #{equipmentCode}, '%')
+                    AND
+                </if>
+                <if test="equipmentName != null">
+                    equipment_name like concat('%', #{equipmentName}, '%')
+                    AND
+                </if>
+                <if test="startDate != null">
+                    publish_date &gt;= #{startDate}
+                    AND
+                </if>
+                <if test="endDate != null">
+                    publish_date &lt;= #{endDate}
+                    AND
+                </if>
+            </trim>
+        </where>
+        GROUP BY
+        enterprise_id
+        ORDER BY
+        update_time DESC
+    </select>
+
+    <select id="selectEnterpriseEquipmentList" resultMap="BaseResultMap"
+            parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.EquipmentListCmd">
+        SELECT
+        <include refid="Base_Column"/>
+        FROM
+        `enterprise_equipment`
+        <where>
+
+            <trim suffixOverrides="AND">
+                delete_flag = 0 AND
+                <if test="enterpriseName != null">
+                    enterprise_name like concat('%', #{enterpriseName}, '%')
+                    AND
+                </if>
+                <if test="equipmentCode != null">
+                    equipment_code like concat('%',#{equipmentCode}, '%')
+                    AND
+                </if>
+                <if test="equipmentName != null">
+                    equipment_name like concat('%', #{equipmentName}, '%')
+                    AND
+                </if>
+                <if test="startDate != null">
+                    publish_date &gt;= #{startDate}
+                    AND
+                </if>
+                <if test="endDate != null">
+                    publish_date &lt;= #{endDate}
+                    AND
+                </if>
+            </trim>
+        </where>
+    </select>
+
+    <select id="selectAllByCondition" resultMap="BaseResultMap"
+            parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.EquipmentListCmd">
+        SELECT
+        <include refid="Base_Column"/>
+        FROM
+        `enterprise_equipment`
+        <where>
+
+            <trim suffixOverrides="AND">
+                delete_flag = 0 AND
+                enterprise_id = #{enterpriseId} AND
+                <if test="equipmentCode != null">
+                    equipment_code like concat('%', #{equipmentCode}, '%')
+                    AND
+                </if>
+                <if test="equipmentName != null">
+                    equipment_name like concat('%', #{equipmentName}, '%')
+                    AND
+                </if>
+                <if test="startDate != null">
+                    publish_date &gt;= #{startDate}
+                    AND
+                </if>
+                <if test="endDate != null">
+                    publish_date &lt;= #{endDate}
+                    AND
+                </if>
+            </trim>
+        </where>
+        ORDER BY update_time DESC
+    </select>
+    <select id="selectEquipmentList" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column"/>
+        from
+        <include refid="Table_Name"/>
+        where delete_flag=0 and (enterprise_id is null
+        <if test="eidList != null and eidList.size() > 0">
+            or enterprise_id in
+            <foreach collection="eidList" item="item" index="index" open="(" close=")" separator=",">#{item}
+            </foreach>
+        </if>
+        )
+    </select>
+
+</mapper>

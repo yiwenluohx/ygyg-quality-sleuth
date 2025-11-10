@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.SleuthCheckItemDetailStatisticsMapper">
+
+    <select id="queryItemDetailValues" resultType="cn.ygyg.quality.sleuth.core.domain.entity.SleuthCheckItemDetailStatistics">
+
+        select * from sleuth_check_item_detail_statistics
+        where  item_detail_name=#{param.itemDetailName}
+        and  enterprise_id = #{param.enterpriseId}
+         and delete_flag = #{param.deleteFlag}
+         and scene_type = #{param.sceneType}
+        <if test="param.classType == 2">
+            and goods_code = #{param.goodsCode}
+        </if>
+        <if test="startTime!=null">
+            and statistics_time <![CDATA[ >= ]]>  #{startTime}
+        </if>
+        <if test="endTime!=null">
+            and statistics_time <![CDATA[ <= ]]>  #{endTime}
+        </if>
+        order by statistics_time
+    </select>
+
+
+    <select id="queryItemDetailName" resultType="java.lang.String">
+        select  DISTINCT item_detail_name from
+        sleuth_check_item_detail_statistics
+        where scene_type = #{sceneType} and delete_flag = 0
+        <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(itemNames)">
+            and  item_name in
+            <foreach collection="itemNames" item="item" index="index" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        and enterprise_id = #{enterpriseId}
+        and class_type = #{classType}
+        <if test="classType == 2 ">
+            and goods_code = #{goodsCode}
+        </if>
+        <if test="startTime!=null">
+            and statistics_time <![CDATA[ >= ]]>  #{startTime}
+        </if>
+
+        <if test="endTime!=null">
+            and statistics_time <![CDATA[ <= ]]>  #{endTime}
+        </if>
+
+    </select>
+
+    <update id="deleteByStatisticsTime">
+        update  sleuth_check_item_detail_statistics set delete_flag = 1 where delete_flag =0 and statistics_time = #{statisticsTime} and scene_type = 0
+        <if test="goodsFlag == 1">
+            and class_type = 2
+        </if>
+        <if test="goodsFlag != 1">
+            and class_type != 2
+        </if>
+    </update>
+
+
+
+    <select id="selectGoodsInfo" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.GoodsInfoBo">
+        select distinct goods_code goodsCode,goods_name goodsName
+        from sleuth_check_item_detail_statistics
+        where delete_flag =0
+        and class_type =2
+        <if test="itemNames != null and itemNames.size()>0">
+            and  item_name in
+            <foreach collection="itemNames" item="item" index="index" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        and enterprise_id = #{enterpriseId}
+        <if test="startTime!=null">
+            and statistics_time <![CDATA[ >= ]]>  #{startTime}
+        </if>
+        <if test="endTime!=null">
+            and statistics_time <![CDATA[ <= ]]>  #{endTime}
+        </if>
+        <if test="serviceType!=null and serviceType == 'CHECK'">
+            and scene_type =3
+        </if>
+        <if test="serviceType!=null and serviceType == 'SLEUTH'">
+            and scene_type =0
+        </if>
+    </select>
+
+
+    <update id="updateForDeletedByTime">
+        update sleuth_check_item_detail_statistics set delete_flag =1
+        where  statistics_time <![CDATA[ >= ]]>  #{startTime}
+        and statistics_time <![CDATA[ <= ]]>  #{endTime}
+        and scene_type =3
+        <if test="classType!=null and classType ==2 ">
+            and class_type = #{classType}
+        </if>
+        <if test="classType!=null and classType !=2 ">
+            and class_type != 2
+        </if>
+    </update>
+</mapper>

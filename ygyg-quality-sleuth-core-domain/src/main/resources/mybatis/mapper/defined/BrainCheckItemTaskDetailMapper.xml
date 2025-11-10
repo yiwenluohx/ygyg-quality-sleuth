@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.BrainCheckItemTaskDetailMapper">
+
+
+    <select id="queryDetailStatistics" resultType="cn.ygyg.quality.sleuth.core.domain.model.ItemDetailStatisticsValues">
+        SELECT
+            t.item_name as itemName,
+            d.item_rule_name as itemDetailName,
+            t.category_unique_code as categoryUniqueCode,
+            t.enterprise_id as enterpriseId,
+            t.goods_code,
+            t.goods_name,
+            JSON_UNQUOTE(json_extract(d.rule_config, '$.standardItemSetting.standardItemDetail')) as settingDetail,
+            json_extract(d.rule_config, '$.standardItemSetting.computeType') as computeType,
+            GROUP_CONCAT(case WHEN d.actual_value = '' then 0 ELSE d.actual_value end) as actualValue
+        from
+            brain_check_item_task_detail d LEFT JOIN brain_check_item_task t on d.item_task_id = t.item_task_id
+        where  d.delete_flag = 0
+          and
+            d.item_rule_condition = 'SCvsBZ' and json_extract(d.rule_config, '$.standardItemSetting.standardType')  = 0
+          and  d.create_time <![CDATA[ >= ]]> #{startTime}
+          and  d.create_time <![CDATA[ < ]]> #{endTime}
+          <if test="goodsFlag == 1">
+              and t.category_unique_code = 21364
+              GROUP BY t.enterprise_id,t.goods_code,t.category_unique_code,d.item_rule_name
+          </if>
+          <if test="goodsFlag != 1">
+            and t.category_unique_code != 21364
+            GROUP BY t.enterprise_id,t.category_unique_code,d.item_rule_name
+          </if>
+    </select>
+
+    <select id="listByDataUUIds" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column"/>
+        from
+        <include refid="Table_Name"/>
+        where delete_flag = 0 and data_uuid in
+        <foreach collection="list" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+
+    </select>
+
+
+
+    <select id="selectByItemTaskIds" resultMap="BaseResultMap">
+        select <include refid="Base_Column"/>
+        from <include refid="Table_Name"/>
+        where delete_flag = 0
+        and item_task_id in
+        <foreach collection="list" item="item" index="index" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+    </select>
+
+    <update id="deleteLogicBatchTask">
+        update    <include refid="Table_Name"/>  set delete_flag = 1 where item_task_id in
+        <foreach collection="taskIds" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </update>
+
+    <update id="deleteLogicBatchTaskByUuid">
+        update   <include refid="Table_Name"/>  set delete_flag = 1 where message_uuid in
+        <foreach collection="uuids" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </update>
+
+
+
+    <select id="findRepairInvalid" resultMap="BaseResultMap">
+        select <include refid="Base_Column"/> from brain_check_item_task_detail where
+        item_task_id in (select item_task_id from brain_check_item_task where production_batch_id = #{productionBatchId}) and result_code = 3
+        and delete_flag = 0 and item_rule_condition = 'SCvsJH' and actual_value !='' and result_code = 3
+    </select>
+    <select id="queryAnomalyDataItems"
+            resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.AnomalyDetailsBo">
+        SELECT
+            d.plan_value as planValue,
+            b.batch_no as batchNo,
+            b.enn_code as ennCode,
+            d.create_time as createTime,
+            d.item_rule_name as itemRuleName,
+            d.iot_check_time as iotCheckTime,
+            d.rule_config as ruleConfig,
+            d.item_task_detail_id as itemTaskDetailId,
+            d.actual_value as actualValue,
+            d.execute_express as executeExpress,
+            b.goods_code as goodsCode,
+            d.item_rule_condition as itemRuleCondition
+        FROM
+            brain_check_item_task AS b
+                LEFT JOIN brain_check_item_task_detail AS d ON b.item_task_id = d.item_task_id
+        WHERE
+            b.batch_no = #{batchNo}
+          AND b.latest_recheck_flag = 1
+          AND b.delete_flag = 0
+          AND d.delete_flag = 0
+          AND d.result_code in (2,3)
+            <if test="disposeInfoId != null">
+                AND b.dispose_info_id = #{disposeInfoId}
+            </if>
+            <if test="disposeInfoId == null">
+                AND b.dispose_code = #{disposeState}
+                AND b.enterprise_id = #{enterpriseId}
+                AND b.item_name = #{itemName}
+                AND b.category_unique_code in
+                <foreach collection="categoryUniqueCodes" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+        ORDER BY d.iot_check_time DESC
+    </select>
+    <select id="queryRuleNameConfig" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.RuleNameConfigBo">
+        SELECT
+            d.item_rule_name AS itemRuleName
+        FROM
+            brain_check_item_task AS b
+                LEFT JOIN brain_check_item_task_detail AS d ON b.item_task_id = d.item_task_id
+        WHERE
+                b.delete_flag = 0
+                AND json_extract(d.rule_config, '$.standardItemSetting.standardType')  = 0
+                AND d.delete_flag = 0
+                AND d.result_code in (2,3)
+                AND b.goods_code = #{goodsCode}
+            <if test="disposeInfoId != null">
+                AND b.dispose_info_id = #{disposeInfoId}
+            </if>
+            <if test="disposeInfoId == null">
+                AND b.item_name = #{itemName}
+                AND b.scope_type = #{scopeType}
+                AND b.enterprise_id = #{enterpriseId}
+                AND b.dispose_code = 2
+                AND b.latest_recheck_flag = 1
+                AND category_unique_code in
+                <foreach collection="categoryUniqueCodeList" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+    </select>
+    <select id="queryItemGoodsInfo"
+            resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.CheckItemGoodsNameBo">
+        SELECT
+            b.goods_code as goodsCode,
+            b.goods_name as goodsName
+        FROM
+        brain_check_item_task AS b
+        LEFT JOIN brain_check_item_task_detail AS d ON b.item_task_id = d.item_task_id
+        WHERE
+        b.delete_flag = 0
+        AND json_extract(d.rule_config, '$.standardItemSetting.standardType')  = 0
+        AND d.delete_flag = 0
+        AND d.result_code in (2,3)
+        <if test="disposeInfoId != null">
+            AND b.dispose_info_id = #{disposeInfoId}
+        </if>
+        <if test="disposeInfoId == null">
+            AND b.item_name = #{itemName}
+            AND b.scope_type = #{scopeType}
+            AND b.enterprise_id = #{enterpriseId}
+            AND b.dispose_code = 2
+            AND b.latest_recheck_flag = 1
+            AND category_unique_code in
+            <foreach collection="categoryUniqueCodeList" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        group by goods_code
+    </select>
+
+
+</mapper>

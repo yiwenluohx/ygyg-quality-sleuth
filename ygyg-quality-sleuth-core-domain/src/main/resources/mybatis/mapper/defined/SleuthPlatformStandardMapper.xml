@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.SleuthPlatformStandardMapper">
+    <select id="queryWithPage" parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.PlatformStandardQueryCmd"
+            resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.PlatformStandardQueryBo">
+        select
+        sps.standard_name                 as standardName,
+        sps.category_unique_code          as categoryUniqueCode,
+        sps.platform_standard_unique_code as platformStandardUniqueCode,
+        max(sps.publish_date)             as publish_date,
+        sps.scope                         as scope,
+        if(max(sps.state)=${@cn.ygyg.quality.sleuth.common.enums.config.StandardStateEnum@VALID.code},2,0)   as containPublish
+        from sleuth_platform_standard as sps
+        <where>
+            and sps.state in (${@cn.ygyg.quality.sleuth.common.enums.config.StandardStateEnum@DRAFT.code}, ${@cn.ygyg.quality.sleuth.common.enums.config.StandardStateEnum@VALID.code})
+            and sps.delete_flag = ${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code}
+            <if test="standardName != null and standardName != ''">
+                and sps.standard_name like concat('%$', #{standardName}, '%') ESCAPE '$'
+            </if>
+            <if test="categoryUniqueCode != null and categoryUniqueCode != ''">
+                and sps.category_unique_code = #{categoryUniqueCode}
+            </if>
+        </where>
+        group by sps.platform_standard_unique_code
+        order by sps.publish_date is null desc, sps.publish_date desc
+    </select>
+
+    <select id="findMaxVersion" resultMap="BaseResultMap">
+            SELECT
+            *
+            FROM
+            sleuth_platform_standard
+            WHERE
+            platform_standard_unique_code = #{platformStandardUniqueCode}
+            AND delete_flag = 0 and data_version =
+            (SELECT max(data_version) from sleuth_platform_standard where platform_standard_unique_code =  #{platformStandardUniqueCode} AND delete_flag = 0)
+    </select>
+
+
+    <select id="findToValidData" resultMap="BaseResultMap">
+      select *
+        from sleuth_platform_standard
+        where delete_flag = 0 and state = 1  and effective_date <![CDATA[ <= ]]>  now();
+    </select>
+
+    <select id="selectStandardList" resultMap="BaseResultMap">
+        select * from (
+        select sps.* from sleuth_platform_standard as sps
+        where sps.delete_flag=${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code}
+          and sps.scope=${@cn.ygyg.quality.sleuth.common.enums.config.StandardScopeEnum@PLATFORM.code}
+          and sps.state=${@cn.ygyg.quality.sleuth.common.enums.config.StandardStateEnum@VALID.code}
+          and sps.category_unique_code=#{categoryUniqueCode}
+        union all
+        select sps.* from sleuth_platform_standard as sps
+         right join sleuth_enterprise_standard as ses on sps.platform_standard_unique_code=ses.platform_standard_unique_code
+        where ses.enterprise_id=#{eid} and ses.category_unique_code=#{categoryUniqueCode}
+         and ses.delete_flag=${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code}
+         and sps.delete_flag=${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code}
+         and sps.scope=${@cn.ygyg.quality.sleuth.common.enums.config.StandardScopeEnum@ENTERPRISE.code}
+         and sps.state=${@cn.ygyg.quality.sleuth.common.enums.config.StandardStateEnum@VALID.code}
+        ) as tmp group by tmp.platform_standard_unique_code
+    </select>
+
+
+    <update id="undo">
+        update  sleuth_platform_standard set state = ${@cn.ygyg.quality.sleuth.common.enums.config.StandardStateEnum@DRAFT.code},publish_date = null, effective_date= null
+         where platform_standard_id =#{platformStandardId}
+    </update>
+    <select id="fileItemGroupQuery"  resultType="java.lang.String" parameterType="java.lang.String">
+        select DISTINCT item_group
+        from sleuth_platform_standard_item
+        where delete_flag=0 and item_group !='' and platform_standard_id in
+        <foreach collection="standardIds" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        group by item_group
+    </select>
+
+    <select id="planItemCount" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.CheckPlanBo">
+        select a.platform_standard_unique_code as standardUniqueCode,count(*)as allItemCount
+        from sleuth_platform_standard a
+        LEFT JOIN sleuth_platform_standard_item b on a.platform_standard_id=b.platform_standard_id
+        where a.delete_flag=0 and a.state=2 and a.latest_flag=1 and b.delete_flag=0 and b.latest_flag=1
+          and a.platform_standard_unique_code in
+        <foreach collection="standardUniqueCodeList" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        GROUP BY a.platform_standard_unique_code
+    </select>
+</mapper>

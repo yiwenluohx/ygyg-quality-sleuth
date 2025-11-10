@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.SleuthPlatformStandardItemSettingMapper">
+
+
+
+    <select id="selectPlatformItemSettings"  resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column"/>
+        from
+        <include refid="Table_Name"/>
+        where delete_flag=0 and platform_standard_item_id in
+        <foreach collection="standardItemIds" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </select>
+
+    <update id="updateBatchByItemIds">
+        update sleuth_platform_standard_item_setting set delete_flag =1
+        where platform_standard_item_id in
+        <foreach collection="list" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </update>
+
+
+    <update id="deleteByStandardId">
+        update
+        <include refid="Table_Name"/>
+        set delete_flag = 1 where platform_standard_id =#{platformStandardId}
+    </update>
+
+    <select id="queryErrorInfo" resultType="cn.ygyg.quality.sleuth.core.domain.entity.SleuthPlatformStandardItemSetting">
+        SELECT s.* from sleuth_platform_standard_item_setting s LEFT JOIN sleuth_platform_standard_item i on i.platform_standard_item_id = s.platform_standard_item_id
+        where i.item_group like '%赋码%'  and i.delete_flag = 0 and s.delete_flag=0
+    </select>
+
+
+
+
+</mapper>

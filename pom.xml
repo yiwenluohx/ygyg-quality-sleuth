@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>cn.ygyg.quality.sleuth</groupId>
+    <artifactId>ygyg-quality-sleuth</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>ygyg-quality-sleuth</name>
+
+    <parent>
+        <groupId>cn.ygyg.qualityframework</groupId>
+        <artifactId>ygyg-quality-framework</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <properties>
+        <java.version>1.8</java.version>
+        <maven.compiler.source>${java.version}</maven.compiler.source>
+        <maven.compiler.target>${java.version}</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <sleuth-client.version>0.0.2-SNAPSHOT</sleuth-client.version>
+
+        <auth-client.version>0.0.2-SNAPSHOT</auth-client.version>
+        <cooperation-client.version>0.0.2-SNAPSHOT</cooperation-client.version>
+        <workbench-client.version>0.0.2-SNAPSHOT</workbench-client.version>
+        <user-client.version>0.0.3-SNAPSHOT</user-client.version>
+        <customer-client.version>0.0.14-SNAPSHOT</customer-client.version>
+        <goods-data-client.version>1.0.2-SNAPSHOT</goods-data-client.version>
+        <quality-trace-client.version>0.0.3-SNAPSHOT</quality-trace-client.version>
+
+        <data-yardtrace.version>0.1.3-SNAPSHOT</data-yardtrace.version>
+        <quality-check-client.version>0.0.3-SNAPSHOT</quality-check-client.version>
+
+        <quality-event-client.version>0.0.2-SNAPSHOT</quality-event-client.version>
+
+        <spring-kafka.version>2.5.14.RELEASE</spring-kafka.version>
+        <guava-retrying.version>2.0.0</guava-retrying.version>
+        <platform-common-client>0.0.2-SNAPSHOT</platform-common-client>
+        <multipart-contract-client.version>0.0.4-SNAPSHOT</multipart-contract-client.version>
+        <dcm-client.version>0.0.3-SNAPSHOT</dcm-client.version>
+        <order-client.version>0.1.7.2-SNAPSHOT</order-client.version>
+
+        <com.alibaba.qlexpress.version>3.3.0</com.alibaba.qlexpress.version>
+
+    </properties>
+
+    <distributionManagement>
+        <repository>
+            <id>maven-releases</id>
+            <url>http://nexus.enncloud.cn/repository/releases/</url>
+        </repository>
+        <snapshotRepository>
+            <id>maven-snapshots</id>
+            <url>http://nexus.enncloud.cn/repository/snapshots/</url>
+        </snapshotRepository>
+    </distributionManagement>
+
+    <repositories>
+        <repository>
+            <id>maven-releases</id>
+            <url>http://nexus.enncloud.cn/repository/releases/</url>
+        </repository>
+        <repository>
+            <id>maven-snapshots</id>
+            <url>http://nexus.enncloud.cn/repository/snapshots/</url>
+        </repository>
+    </repositories>
+
+    <modules>
+        <module>ygyg-quality-sleuth-common</module>
+        <module>ygyg-quality-sleuth-client</module>
+        <module>ygyg-quality-sleuth-integration</module>
+        <module>ygyg-quality-sleuth-core-domain</module>
+        <module>ygyg-quality-sleuth-application</module>
+        <module>ygyg-quality-sleuth-job</module>
+        <module>ygyg-quality-sleuth-interfaces</module>
+        <module>ygyg-quality-sleuth-starter</module>
+        <module>ygyg-quality-sleuth-mybatisgenerator</module>
+    </modules>
+
+    <dependencies>
+        <dependency>
+            <groupId>top.rdfa.framework</groupId>
+            <artifactId>rdfa-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <dependencyManagement>
+        <dependencies>
+         <!--   <dependency>
+                <groupId>org.apache.kafka</groupId>
+                <artifactId>kafka-clients</artifactId>
+                <version>${kafka.version}</version>
+            </dependency>-->
+            <!-- spring kafka-->
+            <dependency>
+                <groupId>org.springframework.kafka</groupId>
+                <artifactId>spring-kafka</artifactId>
+                <version>${spring-kafka.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-beans</artifactId>
+                <version>5.2.22.RELEASE</version>
+            </dependency>
+
+            <!-- 框架自动生成 start -->
+            <dependency>
+                <groupId>cn.ygyg.quality.sleuth</groupId>
+                <artifactId>ygyg-quality-sleuth-interfaces</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.ygyg.quality.sleuth</groupId>
+                <artifactId>ygyg-quality-sleuth-application</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.ygyg.quality.sleuth</groupId>
+                <artifactId>ygyg-quality-sleuth-core-domain</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.ygyg.quality.sleuth</groupId>
+                <artifactId>ygyg-quality-sleuth-common</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.ygyg.quality.sleuth</groupId>
+                <artifactId>ygyg-quality-sleuth-integration</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.ygyg.quality.sleuth</groupId>
+                <artifactId>ygyg-quality-sleuth-starter</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <!--单独使用version，不依赖项目的-->
+            <dependency>
+                <groupId>cn.ygyg.quality.sleuth</groupId>
+                <artifactId>ygyg-quality-sleuth-client</artifactId>
+                <version>${sleuth-client.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.ygyg.quality.sleuth</groupId>
+                <artifactId>ygyg-quality-sleuth-job</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <!-- 权限依赖 -->
+            <dependency>
+                <groupId>cn.ygyg.auth</groupId>
+                <artifactId>ygyg-auth-client</artifactId>
+                <version>${auth-client.version}</version>
+            </dependency>
+            <!-- 决策单依赖 -->
+            <dependency>
+                <groupId>cn.ygyg.cooperation</groupId>
+                <artifactId>ygyg-cooperation-client</artifactId>
+                <version>${cooperation-client.version}</version>
+            </dependency>
+            <!-- 工作台依赖 -->
+            <dependency>
+                <groupId>cn.ygyg.workbench</groupId>
+                <artifactId>ygyg-workbench-client</artifactId>
+                <version>${workbench-client.version}</version>
+            </dependency>
+            <!--  用户中心client -->
+            <dependency>
+                <groupId>cn.ygyg.user</groupId>
+                <artifactId>ygyg-user-client</artifactId>
+                <version>${user-client.version}</version>
+            </dependency>
+            <!-- 依赖客户中心client -->
+            <dependency>
+                <groupId>cn.ygyg.customer</groupId>
+                <artifactId>ygyg-customer-client</artifactId>
+                <version>${customer-client.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.ygyg.quality.trace</groupId>
+                <artifactId>ygyg-quality-trace-client</artifactId>
+                <version>${quality-trace-client.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.ygyg.data.yardtrace</groupId>
+                <artifactId>ygyg-data-yardtrace-client</artifactId>
+                <version>${data-yardtrace.version}</version>
+            </dependency>
+            <!-- 商品goods-data client -->
+            <dependency>
+                <groupId>cn.ygyg.goods.data</groupId>
+                <artifactId>ygyg-goods-data-client</artifactId>
+                <version>${goods-data-client.version}</version>
+            </dependency>
+            <!-- 质检 quality-check client -->
+            <dependency>
+                <groupId>cn.ygyg.quality.check</groupId>
+                <artifactId>ygyg-quality-check-client</artifactId>
+                <version>${quality-check-client.version}</version>
+            </dependency>
+            <!-- 质量事件 quality-event client -->
+            <dependency>
+                <groupId>cn.ygyg.quality.event</groupId>
+                <artifactId>ygyg-quality-event-client</artifactId>
+                <version>${quality-event-client.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.rholder</groupId>
+                <artifactId>guava-retrying</artifactId>
+                <version>${guava-retrying.version}</version>
+            </dependency>
+            <!-- 邮件微服务接口 -->
+            <dependency>
+                <groupId>cn.ygyg.platform.common</groupId>
+                <artifactId>ygyg-platform-common-client</artifactId>
+                <version>${platform-common-client}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>cn.ygyg.multipartcontract</groupId>
+                <artifactId>ygyg-multipart-contract-client</artifactId>
+                <version>${multipart-contract-client.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.dtflys.forest</groupId>
+                <artifactId>forest-spring-boot-starter</artifactId>
+                <version>${forest.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.ygyg.data.platform</groupId>
+                <artifactId>data-platform-dcm-client</artifactId>
+                <version>${dcm-client.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>cn.ygyg.order</groupId>
+                <artifactId>ygyg-order-client</artifactId>
+                <version>${order-client.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <forkNode
+                            implementation="org.apache.maven.plugin.surefire.extensions.SurefireForkNodeFactory"/>
+                    <argLine>
+                        -javaagent:${settings.localRepository}/com/alibaba/testable/testable-agent/${testable.version}/testable-agent-${testable.version}.jar
+                    </argLine>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

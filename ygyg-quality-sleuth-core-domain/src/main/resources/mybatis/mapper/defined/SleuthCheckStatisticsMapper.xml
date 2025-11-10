@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.SleuthCheckStatisticsMapper">
+
+    <select id="queryCheckedItemCount" resultType="java.lang.Long">
+        SELECT
+            count(1)
+        FROM
+            (
+                SELECT s1.enn_code,s1.batch_no,s1.batch_item_total_num
+                FROM sleuth_check_statistics s1
+                WHERE s1.check_status = 1
+                  AND s1.result_status = 1
+                  AND s1.scope_type = 0
+                  AND s1.delete_flag = 0
+                  AND s1.category_unique_code in
+                    <foreach collection="categoryUniqueCode" index="index" item="item" open="(" close=")" separator=",">
+                        #{item}
+                    </foreach>
+                  AND s1.enterprise_id = #{enterpriseId}
+            ) a
+                JOIN ( SELECT s2.batch_no, s2.result_status, s2.check_status
+                            FROM sleuth_check_statistics s2
+                            WHERE s2.category_unique_code in
+                                <foreach collection="categoryUniqueCode" index="index" item="item" open="(" close=")" separator=",">
+                                     #{item}
+                                </foreach>
+                              AND s2.enterprise_id = #{enterpriseId}
+                              AND s2.scope_type = 1
+                              AND s2.delete_flag = 0 ) b ON a.batch_no = b.batch_no
+        WHERE
+            ( result_status = 1 AND check_status = 1 )
+           OR ( result_status IS NULL AND check_status IS NULL AND batch_item_total_num = 0 )
+
+    </select>
+
+
+    <select id="queryBatchCheckedCount" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.BatchCheckedCountBo">
+        SELECT
+        a.enterprise_id enterpriseId,a.category_unique_code categoryUniqueCode,a.batch_no batchNo,a.project_id projectId,count(1) num
+        FROM
+        (
+        SELECT s1.enterprise_id,s1.category_unique_code,s1.batch_no,s1.enn_code,s1.project_id
+        FROM sleuth_check_statistics s1
+        WHERE s1.check_status = 1
+        AND s1.result_status = 1
+        AND s1.scope_type = 0
+        AND s1.delete_flag = 0
+        AND s1.category_unique_code in
+        <foreach collection="categoryUniqueCodes" index="index" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and s1.batch_no in
+        <foreach collection="batchNos" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and s1.project_id in
+        <foreach collection="projectIds" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        AND s1.enterprise_id in
+            <foreach collection="entIds" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        ) a
+        JOIN ( SELECT s2.enterprise_id,s2.category_unique_code, s2.batch_no, s2.result_status, s2.check_status,s2.project_id
+        FROM sleuth_check_statistics s2
+        WHERE s2.category_unique_code in
+        <foreach collection="categoryUniqueCodes" index="index" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and s2.batch_no in
+        <foreach collection="batchNos" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and s2.project_id in
+        <foreach collection="projectIds" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        AND s2.enterprise_id in
+        <foreach collection="entIds" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        AND s2.scope_type = 1 and s2.result_status = 1 AND s2.check_status = 1
+        AND s2.delete_flag = 0) b
+            ON a.batch_no = b.batch_no and a.category_unique_code = b.category_unique_code and a.enterprise_id = b.enterprise_id
+            and a.project_id = b.project_id
+        group by a.enterprise_id,a.category_unique_code,a.batch_no,a.project_id
+    </select>
+
+
+    <delete id="deleteByEnterpriseId">
+        delete from <include refid="Table_Name"/>
+        where enterprise_id = #{entId}
+    </delete>
+
+
+    <delete id="deleteByStatisticsIds">
+        delete from <include refid="Table_Name"/>
+        where check_statistics_id in
+        <foreach collection="ids" item="item" open="(" close=")" index="index" separator=",">
+            #{item}
+        </foreach>
+    </delete>
+
+
+
+
+
+
+
+
+</mapper>

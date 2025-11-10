@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.SleuthCheckProjectItemRuleMapper">
+
+    <update id="deleteByProjectCode">
+        update  sleuth_check_project_item_rule set delete_flag = 1 where project_unique_code = #{projectCode}
+    </update>
+
+
+    <sql id="production_Base_Column">
+        r.project_item_rule_id,
+        r.project_unique_code,
+        r.project_id,
+        r.project_node_setting_id,
+        r.category_unique_code,
+        r.enterprise_id,
+        r.node_type,
+        r.node_scope,
+        r.item_name,
+        r.parent_note_names,
+        r.rule_qlexpress,
+        r.rule_config,
+        r.item_rule_condition,
+        r.item_rule_name,
+        r.standard_type_code,
+        rel.production_batch_id,
+        rel.batch_no,
+        rel.goods_code,
+        rel.goods_name
+  </sql>
+    <select id="findExecuteRule" resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.ProductionProjectItemRuleBo">
+        select
+        <include refid="production_Base_Column"/>
+        from
+        sleuth_check_project_item_rule r , brain_project_production_batch_rel rel, sleuth_check_project p
+        where r.project_id = rel.project_id
+        and r.project_id = p.project_id
+        and r.delete_flag = 0 and rel.delete_flag=0 and p.delete_flag=0
+        and rel.enterprise_id = #{enterpriseId}
+        and r.selected_flag = 0
+        and p.achieve_party = 0
+        and r.category_unique_code = #{categoryCode}
+        and
+        <foreach collection="goodsBatches" item="item" index="index" open="(" separator="or" close=")">
+            ( rel.batch_no=#{item.batchNo}
+            <if test="item.goodsCode !=null">
+                and rel.goods_code = #{item.goodsCode}
+            </if>
+            )
+        </foreach>
+        and r.node_scope in
+        <foreach collection="nodeScopes" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        and r.item_rule_condition in
+        <foreach collection="itemRuleConditions" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        <if test=" productionBatchId != null">
+            and rel.production_batch_id = #{productionBatchId}
+        </if>
+        and r.check_node_type = #{checkNodeType}
+    </select>
+
+    <select id="queryErrorInfo" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column"/>
+        from
+        <include refid="Table_Name"/>
+        where delete_flag=0 and JSON_EXTRACT(rule_config, '$."standardItemId"' )= #{platformStandardItemId}
+    </select>
+
+
+    <select id="queryErrorInfoLM" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column"/>
+        from
+        <include refid="Table_Name"/>
+        where delete_flag=0
+        and project_node_setting_id in
+        <foreach collection="projectNodeSettingId" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
+
+</mapper>

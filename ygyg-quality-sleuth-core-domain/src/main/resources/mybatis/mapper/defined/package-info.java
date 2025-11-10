@@ -1,0 +1,1 @@
+package cn.ygyg.quality.sleuth.client.dto;

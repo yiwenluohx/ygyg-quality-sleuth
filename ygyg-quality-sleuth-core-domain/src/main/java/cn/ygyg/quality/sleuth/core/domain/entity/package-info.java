@@ -1,0 +1,1 @@
+package cn.ygyg.quality.sleuth.core.domain.entity;

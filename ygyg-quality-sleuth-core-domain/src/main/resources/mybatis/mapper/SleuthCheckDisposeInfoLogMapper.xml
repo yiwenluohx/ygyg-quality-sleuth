@@ -1,0 +1,551 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.SleuthCheckDisposeInfoLogMapper">
+
+  <!-- 通用查询映射结果 -->
+  <resultMap id="BaseResultMap" type="cn.ygyg.quality.sleuth.core.domain.entity.SleuthCheckDisposeInfoLog">
+        <id column="dispose_info_log_id" property="disposeInfoLogId"/>
+        <result column="dispose_info_id" property="disposeInfoId"/>
+        <result column="item_name" property="itemName"/>
+        <result column="enterprise_id" property="enterpriseId"/>
+        <result column="scene_type" property="sceneType"/>
+        <result column="dispose_type" property="disposeType"/>
+        <result column="dispose_result" property="disposeResult"/>
+        <result column="dispose_result_type" property="disposeResultType"/>
+        <result column="dispose_reason" property="disposeReason"/>
+        <result column="supplier_plan" property="supplierPlan"/>
+        <result column="platform_plan_type" property="platformPlanType"/>
+        <result column="platform_plan" property="platformPlan"/>
+        <result column="info_ext" property="infoExt"/>
+        <result column="attachment" property="attachment"/>
+        <result column="delete_flag" property="deleteFlag"/>
+        <result column="current_update_time" property="currentUpdateTime"/>
+        <result column="current_create_time" property="currentCreateTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="create_by_user_id" property="createByUserId"/>
+        <result column="create_by_enterprise_id" property="createByEnterpriseId"/>
+        <result column="update_by_user_id" property="updateByUserId"/>
+        <result column="update_by_enterprise_id" property="updateByEnterpriseId"/>
+  </resultMap>
+
+  <sql id="Table_Name">
+    sleuth_check_dispose_info_log
+  </sql>
+
+  <sql id="Base_Column">
+        dispose_info_log_id,
+        dispose_info_id,
+        item_name,
+        enterprise_id,
+        scene_type,
+        dispose_type,
+        dispose_result,
+        dispose_result_type,
+        dispose_reason,
+        supplier_plan,
+        platform_plan_type,
+        platform_plan,
+        info_ext,
+        attachment,
+        delete_flag,
+        current_update_time,
+        current_create_time,
+        create_time,
+        update_time,
+        create_by_user_id,
+        create_by_enterprise_id,
+        update_by_user_id,
+        update_by_enterprise_id
+  </sql>
+
+  <sql id="Base_Where">
+    <trim suffixOverrides="AND">
+        <if test="disposeInfoLogId != null">
+           dispose_info_log_id=#{disposeInfoLogId}
+           AND
+        </if>
+        <if test="disposeInfoId != null">
+           dispose_info_id=#{disposeInfoId}
+           AND
+        </if>
+        <if test="itemName != null">
+           item_name=#{itemName}
+           AND
+        </if>
+        <if test="enterpriseId != null">
+           enterprise_id=#{enterpriseId}
+           AND
+        </if>
+        <if test="sceneType != null">
+           scene_type=#{sceneType}
+           AND
+        </if>
+        <if test="disposeType != null">
+           dispose_type=#{disposeType}
+           AND
+        </if>
+        <if test="disposeResult != null">
+           dispose_result=#{disposeResult}
+           AND
+        </if>
+        <if test="disposeResultType != null">
+           dispose_result_type=#{disposeResultType}
+           AND
+        </if>
+        <if test="disposeReason != null">
+           dispose_reason=#{disposeReason}
+           AND
+        </if>
+        <if test="supplierPlan != null">
+           supplier_plan=#{supplierPlan}
+           AND
+        </if>
+        <if test="platformPlanType != null">
+           platform_plan_type=#{platformPlanType}
+           AND
+        </if>
+        <if test="platformPlan != null">
+           platform_plan=#{platformPlan}
+           AND
+        </if>
+        <if test="infoExt != null">
+           info_ext=#{infoExt}
+           AND
+        </if>
+        <if test="attachment != null">
+           attachment=#{attachment}
+           AND
+        </if>
+        <if test="deleteFlag != null">
+           delete_flag=#{deleteFlag}
+           AND
+        </if>
+        <if test="currentUpdateTime != null">
+           current_update_time=#{currentUpdateTime}
+           AND
+        </if>
+        <if test="currentCreateTime != null">
+           current_create_time=#{currentCreateTime}
+           AND
+        </if>
+        <if test="createTime != null">
+           create_time <![CDATA[ >= ]]> #{createTime}
+           AND
+        </if>
+        <if test="updateTime != null">
+           update_time <![CDATA[ <= ]]> #{updateTime}
+           AND
+        </if>
+        <if test="createByUserId != null">
+           create_by_user_id=#{createByUserId}
+           AND
+        </if>
+        <if test="createByEnterpriseId != null">
+           create_by_enterprise_id=#{createByEnterpriseId}
+           AND
+        </if>
+        <if test="updateByUserId != null">
+           update_by_user_id=#{updateByUserId}
+           AND
+        </if>
+        <if test="updateByEnterpriseId != null">
+           update_by_enterprise_id=#{updateByEnterpriseId}
+        </if>
+    </trim>
+  </sql>
+
+  <sql id="Base_Select">
+    select
+    <include refid="Base_Column"/>
+    from
+    <include refid="Table_Name"/>
+    <where>
+      <include refid="Base_Where"/>
+    </where>
+  </sql>
+
+  <!-- 单条插入 -->
+  <insert id="insert" parameterType="cn.ygyg.quality.sleuth.core.domain.entity.SleuthCheckDisposeInfoLog" useGeneratedKeys="true" keyProperty="disposeInfoLogId">
+    insert into
+    <include refid="Table_Name"/>
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+        <if test="disposeInfoLogId != null">
+          dispose_info_log_id,
+        </if>
+        <if test="disposeInfoId != null">
+          dispose_info_id,
+        </if>
+        <if test="itemName != null">
+          item_name,
+        </if>
+        <if test="enterpriseId != null">
+          enterprise_id,
+        </if>
+        <if test="sceneType != null">
+          scene_type,
+        </if>
+        <if test="disposeType != null">
+          dispose_type,
+        </if>
+        <if test="disposeResult != null">
+          dispose_result,
+        </if>
+        <if test="disposeResultType != null">
+          dispose_result_type,
+        </if>
+        <if test="disposeReason != null">
+          dispose_reason,
+        </if>
+        <if test="supplierPlan != null">
+          supplier_plan,
+        </if>
+        <if test="platformPlanType != null">
+          platform_plan_type,
+        </if>
+        <if test="platformPlan != null">
+          platform_plan,
+        </if>
+        <if test="infoExt != null">
+          info_ext,
+        </if>
+        <if test="attachment != null">
+          attachment,
+        </if>
+        <if test="deleteFlag != null">
+          delete_flag,
+        </if>
+        <if test="currentUpdateTime != null">
+          current_update_time,
+        </if>
+        <if test="currentCreateTime != null">
+          current_create_time,
+        </if>
+        <if test="createByUserId != null">
+          create_by_user_id,
+        </if>
+        <if test="createByEnterpriseId != null">
+          create_by_enterprise_id,
+        </if>
+        <if test="updateByUserId != null">
+          update_by_user_id,
+        </if>
+        <if test="updateByEnterpriseId != null">
+          update_by_enterprise_id,
+        </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+        <if test="disposeInfoLogId != null">
+          #{disposeInfoLogId},
+        </if>
+        <if test="disposeInfoId != null">
+          #{disposeInfoId},
+        </if>
+        <if test="itemName != null">
+          #{itemName},
+        </if>
+        <if test="enterpriseId != null">
+          #{enterpriseId},
+        </if>
+        <if test="sceneType != null">
+          #{sceneType},
+        </if>
+        <if test="disposeType != null">
+          #{disposeType},
+        </if>
+        <if test="disposeResult != null">
+          #{disposeResult},
+        </if>
+        <if test="disposeResultType != null">
+          #{disposeResultType},
+        </if>
+        <if test="disposeReason != null">
+          #{disposeReason},
+        </if>
+        <if test="supplierPlan != null">
+          #{supplierPlan},
+        </if>
+        <if test="platformPlanType != null">
+          #{platformPlanType},
+        </if>
+        <if test="platformPlan != null">
+          #{platformPlan},
+        </if>
+        <if test="infoExt != null">
+          #{infoExt},
+        </if>
+        <if test="attachment != null">
+          #{attachment},
+        </if>
+        <if test="deleteFlag != null">
+          #{deleteFlag},
+        </if>
+        <if test="currentUpdateTime != null">
+          #{currentUpdateTime},
+        </if>
+        <if test="currentCreateTime != null">
+          #{currentCreateTime},
+        </if>
+        <if test="createByUserId != null">
+          #{createByUserId},
+        </if>
+        <if test="createByEnterpriseId != null">
+          #{createByEnterpriseId},
+        </if>
+        <if test="updateByUserId != null">
+          #{updateByUserId},
+        </if>
+        <if test="updateByEnterpriseId != null">
+          #{updateByEnterpriseId},
+        </if>
+    </trim>
+  </insert>
+
+  <!-- 批量插入 -->
+  <insert id="insertList" parameterType="java.util.List">
+    insert into
+    <include refid="Table_Name"/>
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+        dispose_info_log_id,
+        dispose_info_id,
+        item_name,
+        enterprise_id,
+        scene_type,
+        dispose_type,
+        dispose_result,
+        dispose_result_type,
+        dispose_reason,
+        supplier_plan,
+        platform_plan_type,
+        platform_plan,
+        info_ext,
+        attachment,
+        delete_flag,
+        current_update_time,
+        current_create_time,
+        create_by_user_id,
+        create_by_enterprise_id,
+        update_by_user_id,
+        update_by_enterprise_id,
+    </trim>
+    values
+    <foreach collection="list" item="item" separator=",">
+      <trim prefix="(" suffix=")" suffixOverrides=",">
+        #{item.disposeInfoLogId},
+        #{item.disposeInfoId},
+        #{item.itemName},
+        #{item.enterpriseId},
+        #{item.sceneType},
+        #{item.disposeType},
+        #{item.disposeResult},
+        #{item.disposeResultType},
+        #{item.disposeReason},
+        #{item.supplierPlan},
+        #{item.platformPlanType},
+        #{item.platformPlan},
+        #{item.infoExt},
+        #{item.attachment},
+        #{item.deleteFlag},
+        #{item.currentUpdateTime},
+        #{item.currentCreateTime},
+        #{item.createByUserId},
+        #{item.createByEnterpriseId},
+        #{item.updateByUserId},
+        #{item.updateByEnterpriseId},
+      </trim>
+    </foreach>
+  </insert>
+
+  <!-- 根据主键更新 -->
+  <update id="update" parameterType="cn.ygyg.quality.sleuth.core.domain.entity.SleuthCheckDisposeInfoLog">
+    update
+    <include refid="Table_Name"/>
+    <set>
+          <if test="disposeInfoId != null">
+            dispose_info_id=#{disposeInfoId},
+          </if>
+          <if test="itemName != null">
+            item_name=#{itemName},
+          </if>
+          <if test="enterpriseId != null">
+            enterprise_id=#{enterpriseId},
+          </if>
+          <if test="sceneType != null">
+            scene_type=#{sceneType},
+          </if>
+          <if test="disposeType != null">
+            dispose_type=#{disposeType},
+          </if>
+          <if test="disposeResult != null">
+            dispose_result=#{disposeResult},
+          </if>
+          <if test="disposeResultType != null">
+            dispose_result_type=#{disposeResultType},
+          </if>
+          <if test="disposeReason != null">
+            dispose_reason=#{disposeReason},
+          </if>
+          <if test="supplierPlan != null">
+            supplier_plan=#{supplierPlan},
+          </if>
+          <if test="platformPlanType != null">
+            platform_plan_type=#{platformPlanType},
+          </if>
+          <if test="platformPlan != null">
+            platform_plan=#{platformPlan},
+          </if>
+          <if test="infoExt != null">
+            info_ext=#{infoExt},
+          </if>
+          <if test="attachment != null">
+            attachment=#{attachment},
+          </if>
+          <if test="deleteFlag != null">
+            delete_flag=#{deleteFlag},
+          </if>
+          <if test="currentUpdateTime != null">
+            current_update_time=#{currentUpdateTime},
+          </if>
+          <if test="currentCreateTime != null">
+            current_create_time=#{currentCreateTime},
+          </if>
+          <if test="createByUserId != null">
+            create_by_user_id=#{createByUserId},
+          </if>
+          <if test="createByEnterpriseId != null">
+            create_by_enterprise_id=#{createByEnterpriseId},
+          </if>
+          <if test="updateByUserId != null">
+            update_by_user_id=#{updateByUserId},
+          </if>
+          <if test="updateByEnterpriseId != null">
+            update_by_enterprise_id=#{updateByEnterpriseId},
+          </if>
+    </set>
+    where
+        dispose_info_log_id=#{disposeInfoLogId}
+  </update>
+
+  <!-- 根据主键批量更新 -->
+  <update id="updateList" parameterType="java.util.List">
+    <foreach collection="list" item="item" separator=";">
+      update
+      <include refid="Table_Name"/>
+      <set>
+            <if test="item.disposeInfoId != null">
+              dispose_info_id=#{item.disposeInfoId},
+            </if>
+            <if test="item.itemName != null">
+              item_name=#{item.itemName},
+            </if>
+            <if test="item.enterpriseId != null">
+              enterprise_id=#{item.enterpriseId},
+            </if>
+            <if test="item.sceneType != null">
+              scene_type=#{item.sceneType},
+            </if>
+            <if test="item.disposeType != null">
+              dispose_type=#{item.disposeType},
+            </if>
+            <if test="item.disposeResult != null">
+              dispose_result=#{item.disposeResult},
+            </if>
+            <if test="item.disposeResultType != null">
+              dispose_result_type=#{item.disposeResultType},
+            </if>
+            <if test="item.disposeReason != null">
+              dispose_reason=#{item.disposeReason},
+            </if>
+            <if test="item.supplierPlan != null">
+              supplier_plan=#{item.supplierPlan},
+            </if>
+            <if test="item.platformPlanType != null">
+              platform_plan_type=#{item.platformPlanType},
+            </if>
+            <if test="item.platformPlan != null">
+              platform_plan=#{item.platformPlan},
+            </if>
+            <if test="item.infoExt != null">
+              info_ext=#{item.infoExt},
+            </if>
+            <if test="item.attachment != null">
+              attachment=#{item.attachment},
+            </if>
+            <if test="item.deleteFlag != null">
+              delete_flag=#{item.deleteFlag},
+            </if>
+            <if test="item.currentUpdateTime != null">
+              current_update_time=#{item.currentUpdateTime},
+            </if>
+            <if test="item.currentCreateTime != null">
+              current_create_time=#{item.currentCreateTime},
+            </if>
+            <if test="item.createByUserId != null">
+              create_by_user_id=#{item.createByUserId},
+            </if>
+            <if test="item.createByEnterpriseId != null">
+              create_by_enterprise_id=#{item.createByEnterpriseId},
+            </if>
+            <if test="item.updateByUserId != null">
+              update_by_user_id=#{item.updateByUserId},
+            </if>
+            <if test="item.updateByEnterpriseId != null">
+              update_by_enterprise_id=#{item.updateByEnterpriseId},
+            </if>
+      </set>
+      where
+          dispose_info_log_id=#{item.disposeInfoLogId}
+    </foreach>
+  </update>
+
+  <!--
+  <delete id="delete" parameterType="cn.ygyg.quality.sleuth.core.domain.entity.SleuthCheckDisposeInfoLog">
+      delete from
+      <include refid="Table_Name"/>
+      <where>
+          dispose_info_log_id=#{disposeInfoLogId}
+      </where>
+  </delete>
+
+  <delete id="deleteList" parameterType="java.util.List">
+      delete from
+      <include refid="Table_Name"/>
+      where dispose_info_log_id in
+      <foreach collection="list" item="item" index="index" open="(" separator="," close=")">
+          #{item.disposeInfoLogId}
+      </foreach>
+  </delete>
+  -->
+
+  <!-- 查询单表符合条件总条数 -->
+  <select id="count" parameterType="cn.ygyg.quality.sleuth.core.domain.entity.SleuthCheckDisposeInfoLog" resultType="int">
+      select count(1) from
+      <include refid="Table_Name"/>
+      <where>
+          <include refid="Base_Where"/>
+      </where>
+  </select>
+
+  <!-- 查询符合条件的一条记录 -->
+  <select id="selectOne" parameterType="cn.ygyg.quality.sleuth.core.domain.entity.SleuthCheckDisposeInfoLog" resultMap="BaseResultMap">
+      <include refid="Base_Select"/>
+      limit 1
+  </select>
+
+  <!-- 查询符合条件的记录 -->
+  <select id="selectList" parameterType="cn.ygyg.quality.sleuth.core.domain.entity.SleuthCheckDisposeInfoLog" resultMap="BaseResultMap">
+      <include refid="Base_Select"/>
+  </select>
+
+  <select id="selectListByIds" parameterType="java.util.List" resultMap="BaseResultMap">
+      select
+      <include refid="Base_Column"/>
+      from
+      <include refid="Table_Name"/>
+      where dispose_info_log_id in
+      <foreach collection="list" item="item" index="index" open="(" separator="," close=")">
+          #{item}
+      </foreach>
+  </select>
+
+</mapper>

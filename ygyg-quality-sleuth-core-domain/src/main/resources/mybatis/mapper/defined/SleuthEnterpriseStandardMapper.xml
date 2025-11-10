@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ygyg.quality.sleuth.core.domain.repository.SleuthEnterpriseStandardMapper">
+    <select id="queryMyStandard" parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.EnterpriseStandardQueryCmd"
+            resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.EnterpriseStandardQueryBo">
+        select sps.platform_standard_id          as platformStandardId,
+               ses.enterprise_standard_id as enterpriseStandardId,
+               sps.standard_name                 as standardName,
+               ses.category_unique_code          as categoryUniqueCode,
+               (case when sps.scope=1 then 1 else 0 end) as onlySelf,
+               ses.platform_standard_unique_code as platformStandardUniqueCode,
+               (
+                       select count(*)
+                       from sleuth_enterprise_standard as es
+                       where es.platform_standard_unique_code = ses.platform_standard_unique_code
+                         and es.delete_flag = ${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code}
+                       )                         as usedEnterpriseNum,
+               sps.check_file_ids                as checkFileIds,
+               ses.source,
+               sps.effective_date                   as createTime
+        from sleuth_enterprise_standard as ses
+                     left join sleuth_platform_standard as sps
+                on sps.platform_standard_unique_code = ses.platform_standard_unique_code
+                where ses.delete_flag = ${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code}
+                  and sps.state = ${@cn.ygyg.quality.sleuth.common.enums.config.StandardStateEnum@VALID.code}
+                  and ses.enterprise_id = #{eid}
+        <if test="categoryUniqueCode != null and categoryUniqueCode != ''">
+            and ses.category_unique_code = #{categoryUniqueCode}
+        </if>
+        <if test="standardName != null and standardName != ''">
+            and sps.standard_name like concat('%$', #{standardName}, '%') ESCAPE '$'
+        </if>
+        <if test="createStartTime != null">
+            and sps.create_time &gt;= #{createStartTime}
+        </if>
+        <if test="createEndTime != null">
+            and sps.create_time &lt;= #{createEndTime}
+        </if>
+        <if test="source != null and source > 0">
+            and ses.source = #{source}
+        </if>
+        order by sps.effective_date
+        <choose>
+            <when test="sort !=null and sort == 'asc'">
+                asc
+            </when>
+            <otherwise>
+                desc
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="queryStandardPool"
+            parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.EnterpriseStandardQueryCmd"
+            resultType="cn.ygyg.quality.sleuth.core.domain.model.bo.StandardPoolQueryBo">
+        select sps.platform_standard_id          as platformStandardId,
+               sps.standard_name                 as standardName,
+               sps.category_unique_code          as categoryUniqueCode,
+               sps.platform_standard_unique_code as platformStandardUniqueCode,
+               (
+                       select count(*)
+                       from sleuth_enterprise_standard as es
+                       where es.platform_standard_unique_code = sps.platform_standard_unique_code
+                         and es.delete_flag = ${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code}
+                       )                         as usedEnterpriseNum,
+               sps.check_file_ids                as checkFileIds,
+               ( case when es.enterprise_standard_id is not null then '已添加' else '未添加' end)  as stateText,
+               sps.effective_date                   as createTime
+        from sleuth_platform_standard as sps
+        left join sleuth_enterprise_standard as es on es.platform_standard_unique_code = sps.platform_standard_unique_code
+        and es.enterprise_id = #{eid} and es.delete_flag = ${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code}
+                where sps.delete_flag = ${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code}
+                  and sps.state = ${@cn.ygyg.quality.sleuth.common.enums.config.StandardStateEnum@VALID.code}
+                  and sps.scope = ${@cn.ygyg.quality.sleuth.common.enums.config.StandardScopeEnum@PLATFORM.code}
+        <if test="categoryUniqueCode != null and categoryUniqueCode != ''">
+            and sps.category_unique_code = #{categoryUniqueCode}
+        </if>
+        <if test="standardName != null and standardName != ''">
+            and sps.standard_name like concat('%$', #{standardName}, '%') ESCAPE '$'
+        </if>
+        <if test="createStartTime != null">
+            and sps.create_time &gt;= #{createStartTime}
+        </if>
+        <if test="createEndTime != null">
+            and sps.create_time &lt;= #{createEndTime}
+        </if>
+        <if test="source != null and source > 0">
+            <choose>
+                <when test="source==1">
+                   and es.enterprise_standard_id is not null
+                </when>
+                <otherwise>
+                  and  es.enterprise_standard_id is null
+                </otherwise>
+            </choose>
+        </if>
+        order by sps.effective_date
+        <choose>
+            <when test="sort !=null and sort == 'asc'">
+                asc
+            </when>
+            <otherwise>
+                desc
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="queryUsedEnterprise" parameterType="cn.ygyg.quality.sleuth.core.domain.model.cmd.UsedEnterpriseCmd" resultMap="BaseResultMap">
+        select ses.*
+        from sleuth_enterprise_standard as ses
+        where ses.delete_flag = 0
+          and ses.platform_standard_unique_code = #{standardUniqueCode}
+        order by ses.enterprise_standard_id desc
+    </select>
+
+    <select id="selectUsedEnterpriseNum" resultType="integer">
+        select count(DISTINCT es.enterprise_id)
+        from sleuth_enterprise_standard as es
+        where es.platform_standard_unique_code = #{platformStandardUniqueCode}
+          and es.delete_flag = ${@cn.ygyg.quality.sleuth.common.enums.YesOrNo@_0.code}
+    </select>
+</mapper>
